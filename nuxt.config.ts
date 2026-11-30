@@ -47,7 +47,11 @@ export default defineNuxtConfig({
       htmlAttrs: {
         lang: "de"
       },
-      title: "Dokedu"
+      title: "Dokedu",
+      link: [
+        { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+        { rel: "apple-touch-icon", href: "/favicon.svg" }
+      ]
     }
   }
 })
