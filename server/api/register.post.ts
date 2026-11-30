@@ -9,8 +9,15 @@ const bodySchema = z.object({
   password: z.string().min(8)
 })
 
+function isRegistrationEnabled() {
+  return process.env.NUXT_ALLOW_REGISTER === "true"
+}
+
 export default defineEventHandler(async (event) => {
-  // return false
+  if (!isRegistrationEnabled()) {
+    throw createError({ statusCode: 403, message: "Registrierung ist deaktiviert." })
+  }
+
   const body = await readValidatedBody(event, bodySchema.parse)
 
   // check if the user already exists

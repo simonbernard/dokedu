@@ -11,6 +11,20 @@ const password = ref("")
 const errorMsg = ref("") // Add error message
 const success = ref(false)
 const loading = ref(false) // Add loading state
+const registrationEnabled = ref<boolean | null>(null)
+
+onMounted(async () => {
+  try {
+    const status = await $fetch<{ enabled: boolean }>("/api/register")
+    registrationEnabled.value = status.enabled
+    if (!status.enabled) {
+      await navigateTo("/login")
+    }
+  } catch {
+    registrationEnabled.value = false
+    await navigateTo("/login")
+  }
+})
 
 async function register() {
   try {
@@ -51,7 +65,7 @@ async function register() {
         </p>
       </div>
 
-      <form v-else @submit.prevent="register" class="flex flex-col gap-4">
+      <form v-else-if="registrationEnabled" @submit.prevent="register" class="flex flex-col gap-4">
         <div class="flex flex-col gap-1">
           <d-label for="orgName">Organisation</d-label>
           <d-input v-model="orgName" type="text" id="orgName" name="orgName" required placeholder="Name der Organisation" />
