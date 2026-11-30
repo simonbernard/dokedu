@@ -54,7 +54,7 @@ function toggleMobileMenu() {
             v-if="logoSrc && !logoBroken"
             :src="logoSrc"
             :alt="organisationName"
-            class="h-8 max-w-[160px] object-contain object-left"
+            class="h-12 max-w-[200px] object-contain object-left"
             @error="logoBroken = true"
           />
           <template v-else>
@@ -70,14 +70,14 @@ function toggleMobileMenu() {
 
     <header class="hidden flex-col justify-between border-r border-neutral-200 bg-neutral-50 sm:flex" :class="collapsed ? 'w-fit' : 'w-[230px]'">
       <nav class="flex flex-col gap-0.5 p-2">
-        <div class="group flex min-h-9 cursor-default items-center justify-between gap-2 rounded-md text-sm text-neutral-700">
-          <NuxtLink to="/entries" class="flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5">
+        <div class="group relative flex cursor-default items-start justify-between rounded-md text-sm text-neutral-700">
+          <NuxtLink to="/entries" class="flex min-w-0 flex-1 items-center justify-center px-2 py-2" :class="collapsed ? '' : 'pr-8'">
             <img
               v-if="logoSrc && !logoBroken"
               :src="logoSrc"
               :alt="organisationName"
-              class="object-contain object-left"
-              :class="collapsed ? 'size-8' : 'h-8 max-w-[150px]'"
+              class="object-contain object-center"
+              :class="collapsed ? 'size-10' : 'h-20 w-full max-w-[196px]'"
               @error="logoBroken = true"
             />
             <template v-else>
@@ -86,7 +86,7 @@ function toggleMobileMenu() {
             </template>
           </NuxtLink>
           <div
-            class="hidden items-center rounded-md p-2 hover:bg-neutral-200 sm:flex"
+            class="absolute top-1 right-1 hidden items-center rounded-md p-2 hover:bg-neutral-200 sm:flex"
             :class="collapsed ? '' : 'opacity-0 group-hover:opacity-100'"
             @click="collapsed = !collapsed"
           >

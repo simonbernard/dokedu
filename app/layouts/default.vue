@@ -2,11 +2,9 @@
 import {
   PenIcon,
   UsersIcon,
-  GridIcon,
   BadgeCheckIcon,
   CalendarDaysIcon,
   ChartPieIcon,
-  TagsIcon,
   LogOutIcon,
   Settings2Icon,
   UserCheckIcon
@@ -42,11 +40,6 @@ const links = [
     name: "Berichte",
     to: "/reports",
     icon: ChartPieIcon
-  },
-  {
-    name: "Tags",
-    to: "/tags",
-    icon: TagsIcon
   }
 ]
 

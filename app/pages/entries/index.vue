@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { DUser, DTag } from "~/types/models"
+import type { DUser } from "~/types/models"
 import { formatDate, useInfiniteScroll } from "@vueuse/core"
 import { DownloadIcon, PlusIcon } from "lucide-vue-next"
 import { nanoid } from "nanoid"
@@ -14,7 +14,6 @@ const hasNextPage = ref(true)
 // Sorting and filtering
 const sortBy = useSessionStorage<"createdAt" | "date">("entries/sortBy", "createdAt")
 const sortOrder = useSessionStorage<"asc" | "desc">("entries/sortOrder", "desc")
-const filterByTag = useSessionStorage<string | null>("entries/filterByTag", null)
 const filterByStudent = useSessionStorage<string | null>("entries/filterByStudent", null)
 const filterByTeacher = useSessionStorage<string | null>("entries/filterByTeacher", null)
 
@@ -24,8 +23,6 @@ const { data: users } = useFetch<DUser[]>("/api/users")
 const students = computed(() => users.value?.filter((user) => user.role === "student"))
 const teachers = computed(() => users.value?.filter((user) => user.role !== "student"))
 
-const { data: tags } = useFetch<DTag[]>("/api/tags")
-
 // Computed query params
 const queryParams = computed(() => ({
   search: search.value,
@@ -33,7 +30,6 @@ const queryParams = computed(() => ({
   offset: offset.value,
   studentId: filterByStudent.value,
   teacherId: filterByTeacher.value,
-  tagId: filterByTag.value,
   sortBy: sortBy.value,
   sortOrder: sortOrder.value
 }))
@@ -62,7 +58,7 @@ const fetchEntries = async () => {
 await fetchEntries()
 
 // Watchers
-watch([search, filterByStudent, filterByTag, sortBy, sortOrder, filterByTeacher], () => {
+watch([search, filterByStudent, sortBy, sortOrder, filterByTeacher], () => {
   offset.value = 0
   fetchEntries()
 })
@@ -112,14 +108,6 @@ const filterTeacherOptions = computed(() => [
   })) ?? [])
 ])
 
-const filterTagOptions = computed(() => [
-  { value: null, display: "Alle" },
-  ...(tags.value?.map((tag) => ({
-    value: tag.id,
-    display: tag.name
-  })) ?? [])
-])
-
 async function newEntry() {
   const id = nanoid()
   const res = await $fetch(`/api/entries/${id}`, {
@@ -144,7 +132,6 @@ async function exportEntries() {
       search: search.value,
       studentId: filterByStudent.value,
       teacherId: filterByTeacher.value,
-      tagId: filterByTag.value,
       sortBy: sortBy.value,
       sortOrder: sortOrder.value
     }
@@ -165,7 +152,6 @@ async function exportEntries() {
       <DInputSearch v-model="search" class="hidden md:block" />
       <DSelect v-model="filterByStudent" :options="filterStudentOptions" placeholder="Schüler" class="hidden w-[160px] md:block" />
       <DSelect v-model="filterByTeacher" :options="filterTeacherOptions" placeholder="Lehrer" class="hidden w-[160px] md:block" />
-      <DSelect v-model="filterByTag" :options="filterTagOptions" placeholder="Tags" class="hidden w-[160px] md:block" />
 
       <template #right>
         <!-- Export -->
@@ -177,12 +163,9 @@ async function exportEntries() {
     </DHeader>
 
     <div class="block min-h-0 px-4 pt-2.5">
-      <div class="grid items-center justify-between gap-4 border-b border-neutral-200 px-2 pb-2" :style="{ gridTemplateColumns: '4fr 1fr 120px 110px 110px' }">
+      <div class="grid items-center justify-between gap-4 border-b border-neutral-200 px-2 pb-2" :style="{ gridTemplateColumns: '4fr 120px 110px 110px' }">
         <div class="flex items-center justify-between border-r border-neutral-200 pr-2 text-sm font-medium text-neutral-900">
           <div>Beschreibung</div>
-        </div>
-        <div class="flex items-center justify-between border-r border-neutral-200 pr-2 text-sm font-medium text-neutral-900">
-          <div>Tags</div>
         </div>
         <div class="flex items-center justify-between border-r border-neutral-200 pr-2 text-sm font-medium text-neutral-900">
           <div>Author</div>
@@ -205,16 +188,10 @@ async function exportEntries() {
         :to="`/entries/${entry.id}`"
         v-for="entry in entries"
         class="grid items-center justify-between gap-4 rounded px-2 py-2 hover:bg-neutral-100"
-        :style="{ gridTemplateColumns: '4fr 1fr 120px 110px 110px' }"
+        :style="{ gridTemplateColumns: '4fr 120px 110px 110px' }"
       >
         <div class="line-clamp-2 items-center gap-2.5 text-sm" :class="entry.body.length === 0 ? 'text-neutral-400' : 'text-neutral-700'">
           {{ entry.body.length > 0 ? entry.body : "Keine Beschreibung vorhanden..." }}
-        </div>
-
-        <div class="relative flex max-w-sm gap-1 overflow-hidden">
-          <div v-for="tag in entry.tags">
-            <DTag :color="tag.color || 'gray'" class="text-nowrap">{{ tag.name }}</DTag>
-          </div>
         </div>
         <div class="overflow-hidden text-sm overflow-ellipsis whitespace-nowrap text-neutral-500">
           {{ fullName(entry.user) }}

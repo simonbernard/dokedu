@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { formatDate } from "@vueuse/core"
 import { ArrowLeftIcon, FilePlusIcon, PlusIcon, Trash2Icon, SaveIcon } from "lucide-vue-next"
-import type { DUser, DCompetence, DTag, DEvent } from "~/types/models"
+import type { DUser, DCompetence, DEvent } from "~/types/models"
 
 const router = useRouter()
 const route = useRoute()
@@ -39,11 +39,6 @@ const selectedUsers = computed(() => {
 const selectedCompetences = computed(() => {
   const ucs = entry.value?.userCompetences?.map((c) => c.competenceId)
   return Array.from(new Set(ucs))
-})
-
-const selectedTags = computed(() => {
-  const values = entry.value?.entryTags?.map((c) => c.tag.id)
-  return Array.from(new Set(values))
 })
 
 const selectedEvents = computed(() => {
@@ -112,29 +107,6 @@ const showProjectModal = ref(false)
 
 function toggleProjectModal() {
   showProjectModal.value = !showProjectModal.value
-}
-
-const showTagModal = ref(false)
-
-function toggleTagModal() {
-  showTagModal.value = !showTagModal.value
-}
-
-async function toggleTag(tag: DTag) {
-  // if selected tags includes the tag, remove it
-  if (selectedTags.value.includes(tag.id)) {
-    // await useStore().deleteEntryTag(entry.value!.id, tag.id)
-
-    await $fetch(`/api/entries/${entryId}/tags/${tag.id}`, {
-      method: "DELETE"
-    })
-  } else {
-    await $fetch(`/api/entries/${entryId}/tags/${tag.id}`, {
-      method: "POST"
-    })
-  }
-
-  await refresh()
 }
 
 async function toggleEvent(event: DEvent) {
@@ -239,7 +211,6 @@ async function saveEntry() {
               <DButton variant="secondary" :icon-left="PlusIcon" @click="toggleUserModal"> Schüler</DButton>
               <DButton variant="secondary" :icon-left="PlusIcon" @click="toggleCompetenceModal"> Fächer</DButton>
               <DButton variant="secondary" :icon-left="PlusIcon" @click="toggleProjectModal"> Veranstaltungen</DButton>
-              <DButton variant="secondary" :icon-left="PlusIcon" @click="toggleTagModal"> Tags</DButton>
               <DButton variant="secondary" :icon-left="FilePlusIcon" @click="toggleFileModal"> Dateien</DButton>
             </div>
 
@@ -251,15 +222,6 @@ async function saveEntry() {
                     {{ fullName(entryUser.user) }}
                   </div>
                 </div>
-              </div>
-            </div>
-
-            <div v-if="entry.entryTags && entry.entryTags.length > 0" class="mb-4">
-              <DLabel class="mb-1">Tags</DLabel>
-              <div class="flex flex-wrap gap-2">
-                <DTag v-for="entryTag in entry.entryTags" :color="entryTag.tag.color">
-                  {{ entryTag.tag.name }}
-                </DTag>
               </div>
             </div>
 
@@ -299,10 +261,6 @@ async function saveEntry() {
               <div class="p-4 text-sm text-neutral-500">
                 Diese Version von Dokedu unterstützt aktuell kein Hochladen von Dateien. Wir arbeiten daran, dass diese Funktion bald verfügbar ist.
               </div>
-            </DModal>
-
-            <DModal titel="Tags" v-if="showTagModal" @close="showTagModal = false" confirm-text="Speichern" @confirm="showTagModal = false">
-              <DTagSearch :selected="selectedTags" @toggle="toggleTag" />
             </DModal>
 
             <DModal

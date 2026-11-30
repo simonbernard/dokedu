@@ -18,7 +18,7 @@ const fallback: PageHelp = {
       heading: "Der Ablauf",
       items: [
         "Schüler anlegen: Einstellungen → Schüler.",
-        "Beobachtung als Eintrag festhalten und Kinder, Fächer und Tags zuordnen.",
+        "Beobachtung als Eintrag festhalten und Kinder sowie Fächer zuordnen.",
         "Den Stand pro Kind unter Schüler → Fächer prüfen.",
         "Unter Berichte pro Kind ein PDF zusammenstellen."
       ]
@@ -121,7 +121,7 @@ const catalog: { match: RegExp; help: PageHelp }[] = [
             "Beschreibe die Beobachtung im Textfeld und stelle rechts das Datum der Beobachtung ein.",
             "Mit „+ Schüler“ wählst du die beteiligten Kinder (Suche und Klassenstufen-Filter helfen; erneutes Anklicken entfernt ein Kind wieder).",
             "Füge zuerst alle Kinder hinzu, dann die Fächer: Ohne ausgewähltes Kind lässt sich kein Fach zuordnen.",
-            "„+ Tags“ und „+ Veranstaltungen“ ordnen den Eintrag ein; nach Tags kannst du später in der Liste filtern."
+            "„+ Veranstaltungen“ ordnet den Eintrag einem Projekt oder einer Veranstaltung zu."
           ]
         },
         {
@@ -161,7 +161,7 @@ const catalog: { match: RegExp; help: PageHelp }[] = [
           heading: "Finden und sortieren",
           items: [
             "Die Suche durchsucht den Beschreibungstext.",
-            "Filter, kombinierbar: Schüler (Einträge, in denen das Kind vorkommt), Lehrer (wer den Eintrag geschrieben hat) und Tags.",
+            "Filter, kombinierbar: Schüler (Einträge, in denen das Kind vorkommt) und Lehrer (wer den Eintrag geschrieben hat).",
             "Sortieren nach „Datum“ (Tag der Beobachtung) oder „Erstellt am“ (Anlage im System); ein weiterer Klick dreht die Richtung um.",
             "Weitere Einträge lädst du durch Herunterscrollen nach (jeweils 25)."
           ]
@@ -405,27 +405,6 @@ const catalog: { match: RegExp; help: PageHelp }[] = [
         }
       ],
       hint: "Neu angelegte Kinder erscheinen nach dem Neuladen der Seite in der Liste."
-    }
-  },
-  {
-    match: /^\/tags/,
-    help: {
-      title: "Tags",
-      lead: "Tags sind frei wählbare Schlagwörter in einer Farbe, mit denen du Einträge einordnest.",
-      sections: [
-        {
-          heading: "Verwalten",
-          items: [
-            "Neuen Tag anlegen: Name und Farbe wählen, beides ist nötig.",
-            "Einen vorhandenen Tag anklicken, um Name oder Farbe zu ändern.",
-            "Die Suche filtert die Liste."
-          ]
-        },
-        {
-          heading: "Nutzen",
-          items: ["In einem Eintrag ordnest du Tags über „+ Tags“ zu.", "In der Eintragsliste kannst du nach einem Tag filtern."]
-        }
-      ]
     }
   },
   {

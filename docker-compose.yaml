@@ -1,4 +1,5 @@
-name: "dokedu"
+# Local Postgres only. Production stack lives in ops/dokedu.
+name: "dokedu-dev"
 
 services:
   postgres:

@@ -101,7 +101,6 @@ watch(isExporting, (newVal, oldVal) => {
                 <li>Einträge und Dokumentationen</li>
                 <li>Fächer und Bewertungen</li>
                 <li>Veranstaltungen und Events</li>
-                <li>Tags und Kategorien</li>
                 <li>Anwesenheitsdaten</li>
                 <li>Gruppen und Berichte</li>
                 <li>Dateien und Anhänge</li>

@@ -156,10 +156,6 @@ const ENTRIES_TEMPLATE = `#let data = json("data.json")
     *Schüler:* #entry.students.map(student => student.firstName + " " + student.lastName).join(", ")
   ]
 
-  #if entry.tags.len() > 0 [
-    *Tags:* #entry.tags.map(tag => tag.name).join(", ")
-  ]
-
   _Erstellt am #entry.createdAt von #entry.author _
 
   #v(2em)
