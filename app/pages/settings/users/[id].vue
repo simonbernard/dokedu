@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { onKeyDown } from "@vueuse/core"
 
+interface Props {
+  refresh: () => Promise<void>
+}
+
+const { refresh } = defineProps<Props>()
+
 const route = useRoute()
 
 const { data } = await useFetch(`/api/users/${route.params.id}`)
@@ -30,6 +36,7 @@ async function onFormSubmit() {
         lastName: lastName.value
       }
     })
+    await refresh()
     navigateTo("/settings/users")
   } catch (error) {
     console.error("Failed to update user:", error)
@@ -41,6 +48,7 @@ const showArchiveModal = ref(false)
 async function archive() {
   showArchiveModal.value = false
   await $fetch(`/api/users/${route.params.id}`, { method: "DELETE" })
+  await refresh()
   await navigateTo("/settings/users")
 }
 

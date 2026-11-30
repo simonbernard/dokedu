@@ -4,10 +4,15 @@ import { FilterIcon, PlusIcon, SquareChartGanttIcon } from "lucide-vue-next"
 
 const search = ref("")
 
-const { data: events } = await useFetch("/api/events", {
+const { data: events, refresh } = await useFetch("/api/events", {
   params: {
     search: search
-  }
+  },
+  getCachedData: (key, nuxtApp) => (nuxtApp.isHydrating ? nuxtApp.payload.data[key] : undefined)
+})
+
+onMounted(() => {
+  refresh()
 })
 
 // Filter modal

@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { onKeyDown } from "@vueuse/core"
 
+interface Props {
+  refresh: () => Promise<void>
+}
+
+const { refresh } = defineProps<Props>()
+
 const { user: sessionUser } = useUserSession()
 if (sessionUser.value?.role !== "admin" && sessionUser.value?.role !== "owner") {
   await navigateTo("/settings/users")
@@ -34,6 +40,7 @@ async function onFormSubmit() {
         role: role.value
       }
     })
+    await refresh()
     navigateTo("/settings/users")
   } catch (error: any) {
     console.error("Failed to create user:", error)

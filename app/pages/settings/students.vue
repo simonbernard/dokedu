@@ -15,11 +15,21 @@ const sortOrder = useSessionStorage<string>("settings/students/sortOrder", "asc"
 const { data: users, refresh } = await useFetch("/api/users", {
   params: {
     role: "student",
-    sortBy: sortBy.value,
-    sort: sortOrder.value,
-    search: search.value
+    sortBy: sortBy,
+    sort: sortOrder,
+    search: search
   }
 })
+
+const route = useRoute()
+watch(
+  () => route.path,
+  async (path, previous) => {
+    if (path === "/settings/students" && previous && previous !== path) {
+      await refresh()
+    }
+  }
+)
 
 function sort(key: keyof DUser) {
   if (sortBy.value === key) {

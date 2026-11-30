@@ -41,6 +41,7 @@ const showArchiveModal = ref(false)
 async function archive() {
   showArchiveModal.value = false
   await $fetch(`/api/users/${route.params.id}`, { method: "DELETE" })
+  await refresh()
   await navigateTo("/settings/students")
 }
 

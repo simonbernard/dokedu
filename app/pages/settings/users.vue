@@ -21,6 +21,16 @@ const { data: users, refresh } = await useFetch("/api/users", {
   }
 })
 
+const route = useRoute()
+watch(
+  () => route.path,
+  async (path, previous) => {
+    if (path === "/settings/users" && previous && previous !== path) {
+      await refresh()
+    }
+  }
+)
+
 function sort(key: keyof DUser) {
   if (sortBy.value === key) {
     sortOrder.value = sortOrder.value === "asc" ? "desc" : "asc"
@@ -105,5 +115,5 @@ const roles = [
     </DPageContent>
   </DPage>
 
-  <NuxtPage />
+  <NuxtPage :refresh="refresh" />
 </template>
