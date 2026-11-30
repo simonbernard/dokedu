@@ -7,7 +7,7 @@ WORKDIR /usr/src/app
 FROM base AS system-deps
 RUN apt-get update && apt-get install -y wget unzip curl xz-utils fontconfig && \
     # Install Node.js
-    curl -fsSL https://deb.nodesource.com/setup_23.x | bash - && \
+    curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
     apt-get install -y nodejs && \
     # Install Typst
     curl -LO https://github.com/typst/typst/releases/latest/download/typst-x86_64-unknown-linux-musl.tar.xz && \
@@ -58,8 +58,12 @@ COPY --from=fonts /usr/share/fonts /usr/share/fonts
 COPY --from=install /temp/app/node_modules node_modules
 COPY --from=prerelease /usr/src/app/.output .output
 COPY --from=prerelease /usr/src/app/package.json .
+COPY --from=prerelease /usr/src/app/drizzle.config.ts .
+COPY --from=prerelease /usr/src/app/server/database ./server/database
+COPY docker-entrypoint.sh /usr/src/app/docker-entrypoint.sh
+RUN chmod +x /usr/src/app/docker-entrypoint.sh
 
 # run the app
 USER bun
 EXPOSE 3000/tcp
-ENTRYPOINT [ "bun", "run", "--bun", ".output/server/index.mjs" ] 
+ENTRYPOINT [ "/usr/src/app/docker-entrypoint.sh" ] 
