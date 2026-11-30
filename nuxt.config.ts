@@ -29,6 +29,7 @@ export default defineNuxtConfig({
     smtpHost: "",
     smtpPort: "587",
     smtpSecure: "false",
+    smtpTlsServername: "",
     smtpUser: "",
     smtpPassword: "",
     smtpFrom: ""

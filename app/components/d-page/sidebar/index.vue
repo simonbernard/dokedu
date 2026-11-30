@@ -27,7 +27,17 @@ const isPublicRoute = computed(() => {
 
 const mobileMenu = ref(false)
 
-const organisationName = ref("Dokedu") // Kept from both files, no conflict
+const { data: organisation } = await useFetch("/api/organisation")
+const organisationName = computed(() => organisation.value?.name || "Dokedu")
+const logoSrc = computed(() => (organisation.value?.logo ? `/api/organisation/logo?v=${organisation.value.logo}` : null))
+const logoBroken = ref(false)
+
+watch(
+  () => organisation.value?.logo,
+  () => {
+    logoBroken.value = false
+  }
+)
 
 function toggleMobileMenu() {
   collapsed.value = false
@@ -39,9 +49,18 @@ function toggleMobileMenu() {
   <div class="flex">
     <header v-if="!isPublicRoute" class="flex w-full border-b border-neutral-200 bg-neutral-50 sm:hidden">
       <div class="group flex h-14 w-full cursor-default items-center justify-between gap-2 rounded-md p-2 px-2 text-sm text-neutral-800">
-        <router-link to="/entries" v-show="!collapsed" class="flex items-center gap-2 px-2 py-1.5">
-          <school-icon class="size-4" />
-          <div class="line-clamp-1 flex-1">{{ organisationName }}</div>
+        <router-link to="/entries" v-show="!collapsed" class="flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5">
+          <img
+            v-if="logoSrc && !logoBroken"
+            :src="logoSrc"
+            :alt="organisationName"
+            class="h-8 max-w-[160px] object-contain object-left"
+            @error="logoBroken = true"
+          />
+          <template v-else>
+            <school-icon class="size-4" />
+            <div class="line-clamp-1 flex-1">{{ organisationName }}</div>
+          </template>
         </router-link>
         <div class="p-1" @click="toggleMobileMenu">
           <menu-icon class="size-4" />
@@ -51,11 +70,21 @@ function toggleMobileMenu() {
 
     <header class="hidden flex-col justify-between border-r border-neutral-200 bg-neutral-50 sm:flex" :class="collapsed ? 'w-fit' : 'w-[230px]'">
       <nav class="flex flex-col gap-0.5 p-2">
-        <div class="group flex h-9 cursor-default items-center justify-between gap-2 rounded-md text-sm text-neutral-700">
-          <div v-show="!collapsed" class="flex items-center gap-2 px-2 py-2">
-            <SchoolIcon class="size-4" />
-            <div class="line-clamp-1 flex-1">{{ organisationName }}</div>
-          </div>
+        <div class="group flex min-h-9 cursor-default items-center justify-between gap-2 rounded-md text-sm text-neutral-700">
+          <NuxtLink to="/entries" class="flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5">
+            <img
+              v-if="logoSrc && !logoBroken"
+              :src="logoSrc"
+              :alt="organisationName"
+              class="object-contain object-left"
+              :class="collapsed ? 'size-8' : 'h-8 max-w-[150px]'"
+              @error="logoBroken = true"
+            />
+            <template v-else>
+              <SchoolIcon class="size-4 shrink-0" />
+              <div v-show="!collapsed" class="line-clamp-1 flex-1">{{ organisationName }}</div>
+            </template>
+          </NuxtLink>
           <div
             class="hidden items-center rounded-md p-2 hover:bg-neutral-200 sm:flex"
             :class="collapsed ? '' : 'opacity-0 group-hover:opacity-100'"

@@ -42,42 +42,12 @@ export default defineEventHandler(async (event) => {
   const selectedCompetenceIds = (report.content as any)?.competences || []
 
   if (selectedCompetenceIds.length > 0) {
-    // Fetch all selected competences AND their children (recursively)
-    // First, get all selected competences
     const selectedCompetences = await useDrizzle()
       .select()
       .from(competences)
       .where(and(inArray(competences.id, selectedCompetenceIds), eq(competences.organisationId, secure.organisationId), isNull(competences.deletedAt)))
 
-    // Now fetch ALL competences from the organization to build the full tree
-    const allCompetences = await useDrizzle()
-      .select()
-      .from(competences)
-      .where(and(eq(competences.organisationId, secure.organisationId), isNull(competences.deletedAt)))
-
-    // Build a set of all competence IDs we need (selected + all their descendants)
-    const neededCompetenceIds = new Set<string>()
-
-    // Helper function to recursively add children
-    const addChildrenRecursively = (parentId: string) => {
-      allCompetences
-        .filter((c) => c.competenceId === parentId)
-        .forEach((child) => {
-          neededCompetenceIds.add(child.id)
-          addChildrenRecursively(child.id)
-        })
-    }
-
-    // Add selected competences and all their children
-    selectedCompetenceIds.forEach((id: string) => {
-      neededCompetenceIds.add(id)
-      addChildrenRecursively(id)
-    })
-
-    // Filter to only needed competences
-    const relevantCompetences = allCompetences.filter((c) => neededCompetenceIds.has(c.id))
-
-    // Fetch user competence levels for ALL relevant competences
+    // Fetch latest subject levels for this student
     // Build the where conditions
     const whereConditions = [
       eq(userCompetences.userId, report.studentId),
@@ -118,87 +88,23 @@ export default defineEventHandler(async (event) => {
       }
     })
 
-    // Helper function to build competence tree recursively
-    const buildCompetenceTree = (parentId: string | null): any[] => {
-      return relevantCompetences
-        .filter((c) => c.competenceId === parentId)
-        .map((competence) => {
-          if (competence.competenceType === "competence") {
-            // Leaf node - actual competence
-            const level = competenceLevels.get(competence.id) || 0
-
-            // Filter out unlearned competences if the option is enabled
-            if (reportContentTyped?.onlyLearnedCompetences && level === 0) {
-              return null
-            }
-
-            return {
-              id: competence.id,
-              name: competence.name,
-              level: level,
-              type: "competence",
-              sortOrder: competence.sortOrder
-            }
-          } else {
-            // Group node - has children
-            const children = buildCompetenceTree(competence.id)
-            // If filtering unlearned competences, skip empty groups
-            if (reportContentTyped?.onlyLearnedCompetences && children.length === 0) {
-              return null
-            }
-
-            return {
-              id: competence.id,
-              name: competence.name,
-              type: "group",
-              children: children,
-              sortOrder: competence.sortOrder
-            }
-          }
-        })
-        .filter((item) => item !== null) // Remove filtered out items
-        .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || a.name.localeCompare(b.name))
-    }
-
-    // Find all subjects (either directly selected or parents of selected items)
-    const subjectIds = new Set<string>()
-    selectedCompetences.forEach((comp) => {
-      if (comp.competenceType === "subject") {
-        subjectIds.add(comp.id)
-      } else if (comp.parents && comp.parents.length > 0) {
-        // Find the subject parent (first in the parents array)
-        subjectIds.add(comp.parents[0])
-      }
-    })
-
-    // Get all subject competences
-    const subjectCompetences = relevantCompetences.filter((c) => c.competenceType === "subject" && subjectIds.has(c.id))
-
-    // Build the final structure starting from subjects
-    const subjects = subjectCompetences
+    const subjects = selectedCompetences
+      .filter((comp) => comp.competenceType === "subject" || !comp.competenceId)
       .map((subject) => {
-        const children = buildCompetenceTree(subject.id)
-
-        // Flatten the structure for the template (collect all leaf competences)
-        const flattenCompetences = (items: any[]): any[] => {
-          const result: any[] = []
-          items.forEach((item) => {
-            if (item.type === "competence") {
-              result.push(item)
-            } else if (item.children) {
-              // Add group header
-              result.push({
-                name: item.name,
-                type: "group",
-                level: -1 // Special marker for groups
-              })
-              result.push(...flattenCompetences(item.children))
-            }
-          })
-          return result
+        const rawLevel = competenceLevels.get(subject.id)
+        const level = rawLevel && rawLevel >= 1 && rawLevel <= 6 ? rawLevel : 0
+        if (reportContentTyped?.onlyLearnedCompetences && level === 0) {
+          return null
         }
 
-        const flatCompetences = flattenCompetences(children)
+        const gradeNames: Record<number, string> = {
+          1: "sehr gut",
+          2: "gut",
+          3: "befriedigend",
+          4: "ausreichend",
+          5: "mangelhaft",
+          6: "ungenügend"
+        }
 
         return {
           id: subject.id,
@@ -206,10 +112,18 @@ export default defineEventHandler(async (event) => {
           color: getHexColor(subject.color || "blue", "100"),
           color200: getHexColor(subject.color || "blue", "200"),
           color900: getHexColor(subject.color || "blue", "900"),
-          competences: flatCompetences
+          competences: [
+            {
+              id: subject.id,
+              name: level > 0 ? gradeNames[level] : "ohne Note",
+              level,
+              grade_text: level > 0 ? String(level) : "–",
+              type: "competence"
+            }
+          ]
         }
       })
-      .filter((subject) => subject.competences.length > 0) // Only include subjects with competences
+      .filter((subject) => subject !== null)
       .sort((a, b) => a.name.localeCompare(b.name))
 
     competencesData = subjects
@@ -250,6 +164,7 @@ export default defineEventHandler(async (event) => {
     school_subtitle: school?.subtitle ?? "",
     has_logo: !!processedLogo,
     show_cover_page: reportContentTyped2?.showCoverPage ?? true,
+    show_grades: reportContentTyped2?.showGrades ?? true,
     competences: competencesData
   }
 
@@ -373,37 +288,30 @@ const TEMPLATE_COMPETENCES = `
 
 #for subject in data.competences [
   #count.step()
-  
-  #table(
-    columns: (1fr, auto),
-    inset: 6pt,
-    fill: (_, row) => if calc.even(row) { rgb(subject.color) } else { white },
-    stroke: rgb(subject.color200),
-    align: horizon,
-    text(size: 9pt + 2pt, fill: rgb(subject.color900), [*#subject.name*]), text(size: 9pt + 2pt, fill: rgb(subject.color900),[*Niveau*]),
-    ..subject.competences.map(row => (
-      text(fill: rgb(subject.color900),[#row.name]),
-      align(center, grid(columns: (auto, auto, auto), gutter: 2pt, inset: 0pt, align: bottom, 
-          if row.level >= 1 [
-            #rect(width: 4pt, height: 6pt, fill: rgb(subject.color900), radius: 1pt)
-          ] else [
-            #rect(width: 4pt, height: 6pt, fill: rgb(subject.color200), radius: 1pt)
-          ],
-          if row.level >= 2 [
-            #rect(width: 4pt, height: 10pt, fill: rgb(subject.color900), radius: 1pt)
-          ] else [
-            #rect(width: 4pt, height: 10pt, fill: rgb(subject.color200), radius: 1pt)
-          ],
-          if row.level >= 3 [
-            #rect(width: 4pt, height: 14pt, fill: rgb(subject.color900), radius: 1pt)
-          ] else [
-            #rect(width: 4pt, height: 14pt, fill: rgb(subject.color200), radius: 1pt)
-          ]
-        ))
-      ,
-      )
-    ).flatten(),
-  )
+
+  #if data.show_grades [
+    #table(
+      columns: (1fr, auto),
+      inset: 6pt,
+      fill: (_, row) => if calc.even(row) { rgb(subject.color) } else { white },
+      stroke: rgb(subject.color200),
+      align: horizon,
+      text(size: 9pt + 2pt, fill: rgb(subject.color900), [*#subject.name*]), text(size: 9pt + 2pt, fill: rgb(subject.color900),[*Note*]),
+      ..subject.competences.map(row => (
+        text(fill: rgb(subject.color900),[#row.name]),
+        align(center, text(size: 12pt, weight: "medium", fill: rgb(subject.color900), [#row.grade_text])),
+        )
+      ).flatten(),
+    )
+  ] else [
+    #block(
+      width: 100%,
+      inset: 8pt,
+      fill: rgb(subject.color),
+      stroke: rgb(subject.color200),
+      text(size: 11pt, fill: rgb(subject.color900), [*#subject.name*])
+    )
+  ]
 
   #context [
       #if data.competences.len() > count.get().first() [

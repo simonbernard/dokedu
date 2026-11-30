@@ -99,7 +99,7 @@ watch(isExporting, (newVal, oldVal) => {
               <ul class="ml-5 list-disc text-sm text-neutral-600">
                 <li>Benutzer und Schüler</li>
                 <li>Einträge und Dokumentationen</li>
-                <li>Kompetenzen und Bewertungen</li>
+                <li>Fächer und Bewertungen</li>
                 <li>Veranstaltungen und Events</li>
                 <li>Tags und Kategorien</li>
                 <li>Anwesenheitsdaten</li>

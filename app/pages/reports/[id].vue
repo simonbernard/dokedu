@@ -13,6 +13,7 @@ const startDate = ref<string>(reportContent?.startDate ?? "")
 const endDate = ref<string>(reportContent?.endDate ?? "")
 const onlyLearnedCompetences = ref<boolean>(reportContent?.onlyLearnedCompetences ?? false)
 const showCoverPage = ref<boolean>(reportContent?.showCoverPage ?? true)
+const showGrades = ref<boolean>(reportContent?.showGrades ?? true)
 
 function toggleCompetence(competenceId: string) {
   if (selectedCompetences.value.includes(competenceId)) {
@@ -85,7 +86,8 @@ async function save() {
         startDate: startDate.value,
         endDate: endDate.value,
         onlyLearnedCompetences: onlyLearnedCompetences.value,
-        showCoverPage: showCoverPage.value
+        showCoverPage: showCoverPage.value,
+        showGrades: showGrades.value
       }
     })
     // Update the hash to force iframe reload
@@ -98,7 +100,7 @@ async function save() {
 
 // Watch toggles and automatically save when they change
 watchDebounced(
-  [enableDateFilter, startDate, endDate, onlyLearnedCompetences, showCoverPage],
+  [enableDateFilter, startDate, endDate, onlyLearnedCompetences, showCoverPage, showGrades],
   async () => {
     await save()
   },
@@ -208,13 +210,13 @@ async function downloadReport() {
 
             <div class="flex w-full flex-col gap-2">
               <div class="flex items-center justify-between">
-                <DLabel class="mb-1">Kompetenzen</DLabel>
+                <DLabel class="mb-1">Fächer</DLabel>
                 <DButton variant="secondary" @click="toggleAllCompetences">
-                  Alle Kompetenzen {{ selectedCompetences.length === competences?.length ? "abwählen" : "auswählen" }}
+                  Alle Fächer {{ selectedCompetences.length === competences?.length ? "abwählen" : "auswählen" }}
                 </DButton>
               </div>
               <div class="flex w-full flex-col gap-2">
-                <DToggle v-model="enableDateFilter"> Zeitraum für Kompetenzen einschränken </DToggle>
+                <DToggle v-model="enableDateFilter"> Zeitraum für Fächer einschränken </DToggle>
 
                 <div v-if="enableDateFilter" class="grid grid-cols-2 gap-4 rounded-md bg-neutral-50 p-3">
                   <div>
@@ -229,11 +231,12 @@ async function downloadReport() {
               </div>
 
               <div class="flex w-full flex-col gap-2">
-                <DToggle v-model="onlyLearnedCompetences"> Nur gelernte Kompetenzen anzeigen </DToggle>
+                <DToggle v-model="onlyLearnedCompetences"> Nur bewertete Fächer anzeigen </DToggle>
+                <DToggle v-model="showGrades"> Noten im Bericht anzeigen </DToggle>
               </div>
 
               <div class="rounded-md bg-neutral-100 p-2 text-sm text-neutral-500">
-                Wird eine Kompetenz ausgewählt, werden die entsprechenden Kompetenzen und Niveaus dafür mit ausgegeben.
+                Angehakte Fächer erscheinen im PDF. Die Note (1 sehr gut bis 6 ungenügend) kannst du ein- oder ausblenden.
               </div>
               <div class="flex flex-col gap-0.5">
                 <div

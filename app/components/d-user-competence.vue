@@ -14,8 +14,7 @@ const parents = ref([])
 const emit = defineEmits(["remove", "levelChange"])
 
 function upgradeLevel() {
-  const level = userCompetence.level >= 3 ? 0 : userCompetence.level + 1
-  emit("levelChange", level)
+  emit("levelChange", nextGrade(userCompetence.level))
 }
 
 // bg-red-100 bg-orange-100 bg-amber-100 bg-yellow-100 bg-lime-100 bg-green-100 bg-emerald-100 bg-teal-100 bg-cyan-100 bg-sky-100 bg-blue-100 bg-indigo-100 bg-violet-100 bg-purple-100 bg-fuchsia-100 bg-pink-100 bg-rose-100
@@ -32,8 +31,14 @@ function upgradeLevel() {
         </div>
       </div>
       <div class="flex items-center gap-1">
-        <button type="button" class="flex size-6 items-center justify-center rounded-md bg-blue-600 text-sm text-white hover:bg-blue-700" @click="upgradeLevel">
-          {{ userCompetence.level }}
+        <button
+          type="button"
+          class="flex size-6 items-center justify-center rounded-md bg-blue-600 text-sm text-white hover:bg-blue-700"
+          :title="gradeTitle(userCompetence.level)"
+          :aria-label="gradeTitle(userCompetence.level)"
+          @click="upgradeLevel"
+        >
+          {{ gradeLabel(userCompetence.level) }}
         </button>
         <DButton :icon-left="XIcon" variant="secondary" class="!px-1" @click="emit('remove', competence)" />
       </div>

@@ -23,7 +23,7 @@ const links = [
     icon: UsersIcon
   },
   {
-    name: "Kompetenzen",
+    name: "Fächer",
     to: "/settings/competences",
     icon: BadgeCheckIcon
   },

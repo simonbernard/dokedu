@@ -12,14 +12,14 @@ export type PageHelp = {
 
 const fallback: PageHelp = {
   title: "Dokedu",
-  lead: "Dokedu hält Lernbeobachtungen fest und macht daraus Kompetenzstände und Berichte.",
+  lead: "Dokedu hält Lernbeobachtungen fest und macht daraus Fachstände und Berichte.",
   sections: [
     {
       heading: "Der Ablauf",
       items: [
         "Schüler anlegen: Einstellungen → Schüler.",
-        "Beobachtung als Eintrag festhalten und Kinder, Kompetenzen und Tags zuordnen.",
-        "Den Stand pro Kind unter Schüler → Kompetenzen prüfen.",
+        "Beobachtung als Eintrag festhalten und Kinder, Fächer und Tags zuordnen.",
+        "Den Stand pro Kind unter Schüler → Fächer prüfen.",
         "Unter Berichte pro Kind ein PDF zusammenstellen."
       ]
     }
@@ -28,19 +28,12 @@ const fallback: PageHelp = {
 
 const studentCompetenceSections: HelpSection[] = [
   {
-    heading: "Navigieren",
+    heading: "Note",
     items: [
-      "Fächer und Gruppen öffnest du per Klick und gehst so eine Ebene tiefer; „Zurück“ bringt dich wieder hoch.",
-      "Eine einzelne Kompetenz klappst du per Klick auf."
-    ]
-  },
-  {
-    heading: "Niveau",
-    items: [
-      "Die Spalte „Niveau“ zeigt einen Wert von 0 bis 3 (0 grau, 1 bernstein, 2 orange, 3 grün).",
-      "Im aufgeklappten Bereich setzt du das Niveau von Hand mit den Knöpfen 0 bis 3.",
+      "Jedes Fach hat eine Note von 1 bis 6 (1 sehr gut, 2 gut, 3 befriedigend, 4 ausreichend, 5 mangelhaft, 6 ungenügend).",
+      "Ein Klick auf ein Fach klappt es auf. Dort setzt du die Note mit den Knöpfen 1 bis 6.",
       "Der Verlauf listet jede Änderung mit Datum und Quelle: „Eintrag“ (aus einer Beobachtung) oder „Manuell“.",
-      "In Berichten zählt je Kompetenz der zuletzt gesetzte Wert; ältere bleiben im Verlauf sichtbar."
+      "In Berichten zählt je Fach die zuletzt gesetzte Note."
     ]
   }
 ]
@@ -127,17 +120,17 @@ const catalog: { match: RegExp; help: PageHelp }[] = [
           items: [
             "Beschreibe die Beobachtung im Textfeld und stelle rechts das Datum der Beobachtung ein.",
             "Mit „+ Schüler“ wählst du die beteiligten Kinder (Suche und Klassenstufen-Filter helfen; erneutes Anklicken entfernt ein Kind wieder).",
-            "Füge zuerst alle Kinder hinzu, dann die Kompetenzen: Ohne ausgewähltes Kind lassen sich keine Kompetenzen zuordnen.",
+            "Füge zuerst alle Kinder hinzu, dann die Fächer: Ohne ausgewähltes Kind lässt sich kein Fach zuordnen.",
             "„+ Tags“ und „+ Veranstaltungen“ ordnen den Eintrag ein; nach Tags kannst du später in der Liste filtern."
           ]
         },
         {
-          heading: "Kompetenzen und Niveau",
+          heading: "Fächer und Note",
           items: [
-            "Eine hinzugefügte Kompetenz gilt für alle Kinder dieses Eintrags und startet mit Niveau 1.",
-            "Klicke auf die blaue Zahl, um das Niveau weiterzuschalten: 0, 1, 2, 3 und wieder 0.",
-            "Das ✕ nimmt die Kompetenz wieder aus dem Eintrag.",
-            "Das Niveau ist ein Wert von 0 bis 3; im Bericht erscheint er als bis zu drei Balken."
+            "Ein zugeordnetes Fach gilt für alle Kinder dieses Eintrags und startet mit Note 4 (ausreichend).",
+            "Klicke auf die blaue Zahl, um die Note weiterzuschalten: 1 (sehr gut) bis 6 (ungenügend), danach wieder 1.",
+            "Das ✕ nimmt das Fach wieder aus dem Eintrag.",
+            "Im Bericht erscheint die Note als Zahl."
           ]
         },
         {
@@ -184,16 +177,16 @@ const catalog: { match: RegExp; help: PageHelp }[] = [
   {
     match: /^\/students\/[^/]+\/competences\/[^/]+/,
     help: {
-      title: "Kompetenzen (Unterebene)",
-      lead: "Du siehst die Gruppen und Kompetenzen unterhalb des gewählten Fachs oder der gewählten Gruppe.",
+      title: "Fächer des Kindes",
+      lead: "Lernstand je Fach.",
       sections: studentCompetenceSections
     }
   },
   {
     match: /^\/students\/[^/]+\/competences/,
     help: {
-      title: "Kompetenzen des Kindes",
-      lead: "So steht das Kind in den einzelnen Kompetenzen, Fach für Fach.",
+      title: "Fächer des Kindes",
+      lead: "So steht das Kind in den Fächern.",
       sections: studentCompetenceSections
     }
   },
@@ -201,12 +194,12 @@ const catalog: { match: RegExp; help: PageHelp }[] = [
     match: /^\/students\/[^/]+/,
     help: {
       title: "Schülerprofil",
-      lead: "Kurzprofil mit Klasse und Geburtstag. Der eigentliche Lernstand steckt unter „Kompetenzen“.",
+      lead: "Kurzprofil mit Klasse und Geburtstag. Der eigentliche Lernstand steckt unter „Fächer“.",
       sections: [
         {
           heading: "Was du hier tust",
           items: [
-            "„Kompetenzen“ öffnet den Stand dieses Kindes über alle Fächer.",
+            "„Fächer“ öffnet den Stand dieses Kindes über alle Fächer.",
             "Name, Klassenstufe, Geburtstag und Geburtsort änderst du unter Einstellungen → Schüler."
           ]
         }
@@ -222,7 +215,7 @@ const catalog: { match: RegExp; help: PageHelp }[] = [
         {
           heading: "Was du hier tust",
           items: [
-            "Ein Klick auf ein Kind öffnet das Profil, von dort kommst du zu den Kompetenzen.",
+            "Ein Klick auf ein Kind öffnet das Profil, von dort kommst du zu den Fächern.",
             "Die Suche filtert nach Namen; Vorname, Nachname, Klasse und Geburtstag lassen sich sortieren.",
             "Neue Kinder und geänderte Stammdaten verwaltest du unter Einstellungen → Schüler."
           ]
@@ -268,7 +261,7 @@ const catalog: { match: RegExp; help: PageHelp }[] = [
           ]
         }
       ],
-      hint: "Die Kompetenzen einer Veranstaltung werden in dieser Version noch nicht angezeigt."
+      hint: "Dieser Veranstaltung sind in dieser Version noch keine Fächer zugeordnet."
     }
   },
   {
@@ -292,36 +285,34 @@ const catalog: { match: RegExp; help: PageHelp }[] = [
   {
     match: /^\/competences\/[^/]+/,
     help: {
-      title: "Kompetenzkatalog (Unterebene)",
-      lead: "Du siehst die Inhalte des gewählten Fachs oder der gewählten Gruppe.",
+      title: "Fächer",
+      lead: "Die Fächer der Einrichtung.",
       sections: [
         {
           heading: "Nutzung",
           items: [
-            "Gruppen sind farbig markiert; ein Klick führt eine Ebene tiefer.",
-            "Einzelne Kompetenzen haben keine Unterseite.",
-            "„Klassenstufen“ zeigt, für welche Jahrgänge eine Kompetenz gedacht ist."
+            "Hier siehst du die Fächer nur nach. Zuordnen tust du sie in Einträgen über „+ Fächer“, bewerten unter Schüler → Fächer."
           ]
         }
-      ]
+      ],
+      hint: "Admins legen Fächer unter Einstellungen → Fächer an. Der Katalog startet leer."
     }
   },
   {
     match: /^\/competences$/,
     help: {
-      title: "Kompetenzen",
-      lead: "Der Kompetenzkatalog der Einrichtung: Fach, Gruppe, Kompetenz.",
+      title: "Fächer",
+      lead: "Die Fächer der Einrichtung, die du Beobachtungen und Berichten zuordnen kannst.",
       sections: [
         {
           heading: "Nutzung",
           items: [
-            "Ein Klick auf ein Fach oder eine Gruppe führt eine Ebene tiefer.",
-            "Die Suche filtert die aktuelle Ebene nach Namen.",
-            "Hier liest du den Katalog nur nach: Zuordnen tust du Kompetenzen in Einträgen, bewerten unter Schüler → Kompetenzen.",
-            "Admins pflegen den Katalog unter Einstellungen → Kompetenzen. Er startet leer; es gibt keinen vorgefüllten Standardkatalog."
+            "Die Liste zeigt Name und Klassenstufen. Es gibt keine Unterebene.",
+            "Zuordnen tust du Fächer in Einträgen über „+ Fächer“, die Note setzt du unter Schüler → Fächer oder direkt im Eintrag (1 sehr gut bis 6 ungenügend)."
           ]
         }
-      ]
+      ],
+      hint: "Admins legen Fächer unter Einstellungen → Fächer an. Der Katalog startet leer."
     }
   },
   {
@@ -333,13 +324,15 @@ const catalog: { match: RegExp; help: PageHelp }[] = [
         {
           heading: "Status setzen",
           items: [
+            "Beim Öffnen steht immer das heutige Datum. Mit den Pfeilen oder dem Datumsfeld wechselst du den Tag.",
+            "Alle Kinder gelten an dem Tag automatisch als anwesend. Du trägst nur Abweichungen ein: abwesend, verspätet oder krank.",
             "Rechts neben jedem Namen stehen vier Knöpfe: anwesend (Häkchen), abwesend (durchgestrichener Kreis), verspätet (Uhr) und krank (Krankenhaus). Der aktive Status ist dunkel.",
             "Bei „verspätet“ erscheint ein Uhr-Knopf, mit dem du die Minuten einträgst.",
             "Bei allem außer „anwesend“ erscheint beim Darüberfahren ein Knopf für einen Kommentar."
           ]
         }
       ],
-      hint: "Der Tageswechsel (Pfeile, Datumsfeld) ist in dieser Version noch nicht zuverlässig und das Suchfeld ohne Funktion. Erfasst wird der heutige Tag."
+      hint: "Das Suchfeld filtert die Liste in dieser Version noch nicht."
     }
   },
   {
@@ -370,19 +363,20 @@ const catalog: { match: RegExp; help: PageHelp }[] = [
           ]
         },
         {
-          heading: "Kompetenzen auswählen",
+          heading: "Fächer auswählen",
           items: [
-            "Hake Kompetenzen in der Liste an; alles, was darunter liegt, kommt mit samt Niveau (0 bis 3 als Balken) in den Bericht. „Alle Kompetenzen auswählen“ nimmt alles.",
-            "Je Kompetenz erscheint das zuletzt gesetzte Niveau; ohne Bewertung steht 0.",
+            "Hake Fächer an; sie erscheinen im PDF. „Alle Fächer auswählen“ nimmt alles.",
+            "„Noten im Bericht anzeigen“ blendet die Note 1–6 (1 sehr gut bis 6 ungenügend) ein oder aus.",
+            "Je Fach gilt die zuletzt gesetzte Note; ohne Bewertung steht ein Strich, wenn Noten sichtbar sind.",
             "„Zeitraum einschränken“ berücksichtigt nur Bewertungen aus dem gewählten Zeitraum.",
-            "„Nur gelernte Kompetenzen“ blendet alles mit Niveau 0 aus, ebenso leere Gruppen."
+            "„Nur bewertete Fächer“ blendet Fächer ohne Note aus."
           ]
         },
         {
           heading: "Speichern und Herunterladen",
           items: [
-            "Deckblatt, Zeitraum und „Nur gelernte“ speichern sich selbst.",
-            "Status, Schuljahr, Einleitung und die Kompetenzauswahl wirken erst nach „Speichern“; dann aktualisiert sich die Vorschau.",
+            "Deckblatt, Zeitraum, „Nur bewertete Fächer“ und „Noten anzeigen“ speichern sich selbst.",
+            "Status, Schuljahr, Einleitung und die Fächerauswahl wirken erst nach „Speichern“; dann aktualisiert sich die Vorschau.",
             "Der Status (Entwurf, In Arbeit, In Prüfung, Abgeschlossen) ist ein Vermerk für dich und ändert das PDF nicht.",
             "„Herunterladen“ speichert das PDF als bericht-Vorname-Nachname.pdf."
           ]
@@ -400,7 +394,7 @@ const catalog: { match: RegExp; help: PageHelp }[] = [
         {
           heading: "So gehst du vor",
           items: [
-            "Die Liste zeigt automatisch alle Schüler; ein Bericht wird nicht separat angelegt, sondern direkt bearbeitet. Das PDF enthält Deckblatt, Einleitung und die gewählten Kompetenzen.",
+            "Die Liste zeigt automatisch alle Schüler; ein Bericht wird nicht separat angelegt, sondern direkt bearbeitet. Das PDF enthält Deckblatt, Einleitung und die gewählten Fächer.",
             "Ein Klick auf ein Kind öffnet den Editor mit PDF-Vorschau.",
             "Die Spalte „Status“ zeigt den Vermerk Entwurf, In Arbeit, In Prüfung oder Abgeschlossen."
           ]
@@ -576,30 +570,40 @@ const catalog: { match: RegExp; help: PageHelp }[] = [
   {
     match: /^\/settings\/competences/,
     help: {
-      title: "Kompetenzkatalog bearbeiten",
-      lead: "Hier pflegst du Fächer, Gruppen und Kompetenzen. Der Katalog startet leer.",
+      title: "Fächer bearbeiten",
+      lead: "Das sind die Fächer, die du Beobachtungen und Berichten zuordnen kannst. Es gibt keine Unterebene.",
       sections: [
         {
-          heading: "Aufbau",
+          heading: "Wofür das genutzt wird",
           items: [
-            "Oben legst du Fächer an. In einem Fach legst du Gruppen und Kompetenzen an, in einer Gruppe weitere Gruppen oder Kompetenzen.",
-            "Ein Klick auf ein Fach oder eine Gruppe öffnet die nächste Ebene. Der Pfad oben führt zurück.",
-            "Bleistift ändert Name, Farbe (bei Fächern) und Klassenstufen. Papierkorb archiviert den Eintrag samt Unterpunkten."
+            "In einem Eintrag wählst du über „+ Fächer“ Fächer und setzt dort die Note 1–6.",
+            "Unter Schüler → Fächer siehst du denselben Stand pro Kind, mit Verlauf.",
+            "Im Bericht hakst du Fächer an; das PDF zeigt je Fach die Note."
+          ]
+        },
+        {
+          heading: "Bedienung",
+          items: [
+            "„Fach anlegen“ setzt Name, Farbe und Klassenstufen.",
+            "Bleistift ändert ein Fach. Papierkorb archiviert es. Bereits gesetzte Noten in Einträgen bleiben stehen."
           ]
         },
         {
           heading: "Klassenstufen",
-          items: ["„Von“ und „bis“ legen fest, für welche Jahrgänge der Eintrag gedacht ist. Standard ist 1 bis 6."]
+          items: [
+            "„Von“ und „bis“ sind ein Hinweis, für welche Jahrgänge das Fach gedacht ist (Standard 1–13).",
+            "Sie filtern die Zuordnung in Einträgen nicht."
+          ]
         }
       ],
-      hint: "Nur Admin und Besitzer dürfen den Katalog ändern. Zuordnen tust du Kompetenzen weiterhin in Einträgen."
+      hint: "Nur Admin und Besitzer dürfen Fächer ändern. Der Katalog startet leer."
     }
   },
   {
     match: /^\/settings/,
     help: {
       title: "Einstellungen",
-      lead: "Verwaltung von Organisation, Benutzern, Schülern und Kompetenzkatalog.",
+      lead: "Verwaltung von Organisation, Benutzern, Schülern und Fächern.",
       sections: [
         {
           heading: "Navigation",

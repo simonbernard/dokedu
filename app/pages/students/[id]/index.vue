@@ -37,7 +37,7 @@ function fullName(user: { firstName?: string; lastName?: string }) {
           variant="secondary"
           class="w-full justify-start"
         >
-          Kompetenzen
+          Fächer
         </DButton>
         </DButtonGroup>
       </div>

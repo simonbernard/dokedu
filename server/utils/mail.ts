@@ -14,6 +14,7 @@ export function useMail() {
   }
 
   const port = Number(config.smtpPort || 587)
+  const tlsServername = String(config.smtpTlsServername || host)
   const transporter = nodemailer.createTransport({
     host,
     port,
@@ -24,7 +25,10 @@ export function useMail() {
             user: String(config.smtpUser),
             pass: String(config.smtpPassword)
           }
-        : undefined
+        : undefined,
+    tls: {
+      servername: tlsServername
+    }
   })
 
   async function sendEmail(message: { from?: string; to: string; subject: string; htmlBody: string; textBody?: string }) {

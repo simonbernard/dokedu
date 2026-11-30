@@ -1,4 +1,4 @@
-import { gt, isNull } from "drizzle-orm"
+import { isNull } from "drizzle-orm"
 import { userAttendances, users } from "../../database/schema"
 import { z } from "zod"
 
@@ -11,8 +11,37 @@ export default defineEventHandler(async (event) => {
   if (!secure) throw createError({ statusCode: 401, message: "Unauthorized" })
 
   const { date } = await getValidatedQuery(event, querySchema.parse)
+  const db = useDrizzle()
 
-  const result = await useDrizzle().query.users.findMany({
+  const students = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(and(eq(users.organisationId, secure.organisationId), eq(users.role, "student"), isNull(users.deletedAt)))
+
+  const existing = await db
+    .select({ userId: userAttendances.userId })
+    .from(userAttendances)
+    .where(and(eq(userAttendances.organisationId, secure.organisationId), eq(userAttendances.date, date)))
+
+  const recorded = new Set(existing.map((row) => row.userId))
+  const missing = students.filter((student) => !recorded.has(student.id))
+
+  if (missing.length > 0) {
+    await db
+      .insert(userAttendances)
+      .values(
+        missing.map((student) => ({
+          userId: student.id,
+          date,
+          state: "present" as const,
+          createdBy: user.id,
+          organisationId: secure.organisationId
+        }))
+      )
+      .onConflictDoNothing()
+  }
+
+  const result = await db.query.users.findMany({
     columns: {
       id: true,
       firstName: true,

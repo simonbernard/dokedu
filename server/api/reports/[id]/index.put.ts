@@ -14,7 +14,8 @@ const bodySchema = z.object({
   startDate: z.string().optional(),
   endDate: z.string().optional(),
   onlyLearnedCompetences: z.boolean().optional(),
-  showCoverPage: z.boolean().optional()
+  showCoverPage: z.boolean().optional(),
+  showGrades: z.boolean().optional()
 })
 
 export default defineEventHandler(async (event) => {
@@ -22,7 +23,7 @@ export default defineEventHandler(async (event) => {
   if (!secure) throw createError({ statusCode: 401, message: "Unauthorized" })
 
   const { id } = await getValidatedRouterParams(event, paramsSchema.parse)
-  const { status, schoolYear, introduction, competences, enableDateFilter, startDate, endDate, onlyLearnedCompetences, showCoverPage } =
+  const { status, schoolYear, introduction, competences, enableDateFilter, startDate, endDate, onlyLearnedCompetences, showCoverPage, showGrades } =
     await readValidatedBody(event, bodySchema.parse)
 
   // Update the existing report with the new values
@@ -38,7 +39,8 @@ export default defineEventHandler(async (event) => {
         startDate,
         endDate,
         onlyLearnedCompetences,
-        showCoverPage
+        showCoverPage,
+        showGrades
       },
       updatedAt: new Date()
     })

@@ -108,8 +108,8 @@ async function deleteEvent() {
         </div>
 
         <div class="mt-8 rounded-md bg-orange-100 p-4 text-sm text-orange-700">
-          <div class="mb-2 font-bold text-orange-900">Kompetenzen</div>
-          <div>Derzeit werden die Kompetenzen nicht geladen, wir arbeiten daran, dass sie wieder angezeigt werden.</div>
+          <div class="mb-2 font-bold text-orange-900">Fächer</div>
+          <div>Dieser Veranstaltung sind in dieser Version noch keine Fächer zugeordnet.</div>
         </div>
       </div>
     </DPageContent>

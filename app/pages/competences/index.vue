@@ -4,7 +4,7 @@ const search = ref("")
 const { user } = useUserSession()
 const canEditCatalog = computed(() => user.value?.role === "admin" || user.value?.role === "owner")
 
-const { data: competences } = await useFetch("/api/competences", {
+const { data: subjects } = await useFetch("/api/competences", {
   params: {
     search: search
   }
@@ -14,16 +14,9 @@ const { data: competences } = await useFetch("/api/competences", {
 <template>
   <DPage>
     <DHeader>
-      <DHeaderTitle>Kompetenzen</DHeaderTitle>
+      <DHeaderTitle>Fächer</DHeaderTitle>
       <DInputSearch v-model="search" />
-      <!-- <DButton :icon-left="FilterIcon" variant="secondary" @click="toggleFilterModal">Filter</DButton> -->
     </DHeader>
-
-    <!-- <DModal titel="Filter" v-if="showFilterModal" @close="showFilterModal = false" confirm-text="Schließen" @confirm="showFilterModal = false">
-      <div class="p-4 text-sm text-neutral-500">
-        Diese Version von Dokedu unterstützt aktuell das Filtern von Schülern nicht. Wir arbeiten daran, dass diese Funktion bald verfügbar ist.
-      </div>
-    </DModal> -->
 
     <div class="block min-h-0 px-4 pt-2.5">
       <div class="grid grid-cols-2 items-center justify-between gap-4 border-b border-neutral-200 px-2 pb-2" :style="{ gridTemplateColumns: '1fr 110px' }">
@@ -34,27 +27,26 @@ const { data: competences } = await useFetch("/api/competences", {
 
     <DPageContent>
       <div
-        v-if="!search && (!competences || competences.length === 0)"
+        v-if="!search && (!subjects || subjects.length === 0)"
         class="flex flex-col items-start gap-3 rounded-md border border-neutral-200 bg-neutral-50 p-4 text-sm text-neutral-600"
       >
-        <p>Der Kompetenzkatalog ist leer. Kompetenzen werden nicht automatisch angelegt — Admins pflegen sie unter Einstellungen.</p>
-        <DButton v-if="canEditCatalog" to="/settings/competences">Katalog bearbeiten</DButton>
+        <p>Noch keine Fächer. Admins legen sie unter Einstellungen → Fächer an.</p>
+        <DButton v-if="canEditCatalog" to="/settings/competences">Fächer bearbeiten</DButton>
       </div>
 
-      <RouterLink
-        :to="`/competences/${competence.id}`"
-        v-for="competence in competences"
-        class="grid grid-cols-2 items-center justify-between gap-4 rounded px-2 py-2 hover:bg-neutral-100"
+      <div
+        v-for="subject in subjects"
+        :key="subject.id"
+        class="grid grid-cols-2 items-center justify-between gap-4 rounded px-2 py-2"
         :style="{ gridTemplateColumns: '1fr 110px' }"
       >
         <div class="line-clamp-1 text-sm text-neutral-700">
-          <span v-if="competence.competenceType === 'competence'">{{ competence.name }}</span>
-          <DTag v-else class="w-fit" :color="competence.color ? competence.color : 'gray'">{{ competence.name }}</DTag>
+          <DTag class="w-fit" :color="subject.color ? subject.color : 'gray'">{{ subject.name }}</DTag>
         </div>
         <div class="line-clamp-1 text-right text-sm text-neutral-700">
-          <template v-if="competence.grades"> {{ competence.grades[0] }} - {{ competence.grades[competence.grades.length - 1] }} </template>
+          <template v-if="subject.grades"> {{ subject.grades[0] }} - {{ subject.grades[subject.grades.length - 1] }} </template>
         </div>
-      </RouterLink>
+      </div>
     </DPageContent>
   </DPage>
 </template>

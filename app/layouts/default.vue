@@ -29,7 +29,7 @@ const links = [
     icon: CalendarDaysIcon
   },
   {
-    name: "Kompetenzen",
+    name: "Fächer",
     to: "/competences",
     icon: BadgeCheckIcon
   },

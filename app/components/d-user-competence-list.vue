@@ -24,7 +24,7 @@ async function levelChange(competenceId: string, level: number) {
 
 <template>
   <div v-show="reduced.length > 0">
-    <DLabel>Kompetenzen</DLabel>
+    <DLabel>Fächer</DLabel>
     <div class="divide-y divide-neutral-200">
       <div v-for="userCompetence in reduced" :key="userCompetence.id">
         <DUserCompetence

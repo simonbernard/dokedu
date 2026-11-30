@@ -1,18 +1,16 @@
 import { competences } from "../../database/schema"
 import { z } from "zod"
-import { eq, and, isNull } from "drizzle-orm"
 
 const bodySchema = z.object({
   name: z.string().min(1).max(255),
-  competenceType: z.enum(["subject", "group", "competence"]),
-  competenceId: z.string().nullable().optional(),
+  competenceType: z.literal("subject").optional().default("subject"),
   color: z.string().nullable().optional(),
   grades: z.array(z.number().int().min(1).max(13)).optional()
 })
 
 function gradesRange(grades?: number[]) {
   if (grades && grades.length > 0) return grades
-  return [1, 2, 3, 4, 5, 6]
+  return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 }
 
 export default defineEventHandler(async (event) => {
@@ -22,37 +20,15 @@ export default defineEventHandler(async (event) => {
 
   const body = await readValidatedBody(event, bodySchema.parse)
 
-  let parents: string[] = []
-  let parent = null
-
-  if (body.competenceId) {
-    parent = await useDrizzle().query.competences.findFirst({
-      where: and(
-        eq(competences.id, body.competenceId),
-        eq(competences.organisationId, secure.organisationId),
-        isNull(competences.deletedAt)
-      )
-    })
-    if (!parent) throw createError({ statusCode: 404, message: "Parent not found" })
-
-    if (body.competenceType === "subject") {
-      throw createError({ statusCode: 400, message: "A subject cannot have a parent" })
-    }
-
-    parents = [...(parent.parents ?? []), parent.id]
-  } else if (body.competenceType !== "subject") {
-    throw createError({ statusCode: 400, message: "Groups and competences need a parent" })
-  }
-
   const [created] = await useDrizzle()
     .insert(competences)
     .values({
       name: body.name,
-      competenceType: body.competenceType,
-      competenceId: parent?.id ?? null,
-      color: body.competenceType === "subject" ? body.color || "blue" : parent?.color || body.color || "gray",
+      competenceType: "subject",
+      competenceId: null,
+      color: body.color || "blue",
       grades: gradesRange(body.grades),
-      parents,
+      parents: [],
       createdBy: user.id,
       organisationId: secure.organisationId
     })

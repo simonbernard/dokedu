@@ -8,7 +8,7 @@ const routeParams = z.object({
 })
 
 const bodySchema = z.object({
-  level: z.number().min(0).max(3)
+  level: z.number().int().min(1).max(6)
 })
 
 export default defineEventHandler(async (event) => {

@@ -40,9 +40,8 @@ export default defineEventHandler(async (event) => {
     .from(competences)
     .where(
       and(
-        // parent && parent.parents ? arrayContains(competences.parents, [...parent.parents, parent.id].filter(Boolean)) : isNull(competences.competenceId),
         competenceId ? eq(competences.competenceId, competenceId) : isNull(competences.competenceId),
-        // ...(search ? [sql`to_tsvector('german', ${competences.name}) @@ websearch_to_tsquery('german', ${search})`] : []),
+        ...(competenceId ? [] : [eq(competences.competenceType, "subject")]),
         isNull(competences.deletedAt),
         eq(competences.organisationId, secure.organisationId)
       )

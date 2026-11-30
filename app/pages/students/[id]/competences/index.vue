@@ -18,24 +18,14 @@ function fullName(user: { firstName?: string; lastName?: string }) {
 }
 
 function getLevelText(level: number | null): string {
-  if (level === null) return "-"
-  const levels = ["0", "1", "2", "3"]
-  return levels[level] || "-"
+  return gradeLabel(level)
 }
 
 function getLevelColor(level: number | null): string {
-  if (level === null) return "text-neutral-400"
-  const colors = ["text-neutral-500", "text-amber-600", "text-orange-600", "text-green-600"]
-  return colors[level] || "text-neutral-400"
+  return gradeTextClass(level)
 }
 
 async function toggleCompetence(competence: any) {
-  if (competence.competenceType !== 'competence') {
-    // Navigate to sub-competences for groups/subjects
-    await navigateTo(`/students/${studentId.value}/competences/${competence.id}`)
-    return
-  }
-
   if (expandedCompetenceId.value === competence.id) {
     expandedCompetenceId.value = null
     competenceHistory.value = []
@@ -77,7 +67,7 @@ function getLevelHistoryText(item: any): string {
   const levelText = getLevelText(item.level)
   const date = formatDate(new Date(item.createdAt), "DD.MM.YYYY HH:mm")
   const source = item.entryId ? 'Eintrag' : 'Manuell'
-  return `Niveau ${levelText} - ${date} - ${source}`
+  return `${gradeTitle(item.level)} - ${date} - ${source}`
 }
 </script>
 
@@ -86,7 +76,7 @@ function getLevelHistoryText(item: any): string {
     <DHeader v-if="student">
       <div class="flex items-center gap-4">
         <DButton :to="`/students/${studentId}`" :icon-left="ArrowLeftIcon" variant="secondary">Zurück</DButton>
-        <DHeaderTitle>Kompetenzen - {{ fullName(student) }}</DHeaderTitle>
+        <DHeaderTitle>Fächer - {{ fullName(student) }}</DHeaderTitle>
       </div>
     </DHeader>
 
@@ -94,7 +84,7 @@ function getLevelHistoryText(item: any): string {
       <div class="grid grid-cols-3 items-center justify-between gap-4 border-b border-neutral-200 px-2 pb-2" :style="{ gridTemplateColumns: '1fr 110px 50px' }">
         <div class="border-r border-neutral-200 text-sm font-medium text-neutral-900">Name</div>
         <div class="border-r border-neutral-200 text-sm font-medium text-neutral-900">Klassenstufen</div>
-        <div class="text-sm font-medium text-neutral-900 text-center">Niveau</div>
+        <div class="text-sm font-medium text-neutral-900 text-center">Note</div>
       </div>
     </div>
 
@@ -107,8 +97,8 @@ function getLevelHistoryText(item: any): string {
         >
           <div class="line-clamp-1 text-sm text-neutral-700 flex items-center gap-2">
             <DTag class="w-fit" :color="competence.color ? competence.color : 'gray'">{{ competence.name }}</DTag>
-            <ChevronDown v-if="competence.competenceType === 'competence' && expandedCompetenceId !== competence.id" class="w-4 h-4 text-neutral-400" />
-            <ChevronUp v-if="competence.competenceType === 'competence' && expandedCompetenceId === competence.id" class="w-4 h-4 text-neutral-400" />
+            <ChevronDown v-if="expandedCompetenceId !== competence.id" class="w-4 h-4 text-neutral-400" />
+            <ChevronUp v-if="expandedCompetenceId === competence.id" class="w-4 h-4 text-neutral-400" />
           </div>
           <div class="line-clamp-1 text-right text-sm text-neutral-700">
             <template v-if="competence.grades"> 
@@ -121,15 +111,16 @@ function getLevelHistoryText(item: any): string {
         </div>
 
         <!-- Expanded section for competences -->
-        <div v-if="competence.competenceType === 'competence' && expandedCompetenceId === competence.id" class="bg-neutral-50 px-4 py-3 border-t border-neutral-200">
+        <div v-if="expandedCompetenceId === competence.id" class="bg-neutral-50 px-4 py-3 border-t border-neutral-200">
           <div class="space-y-3">
             <!-- Level adjustment buttons -->
             <div>
-              <p class="text-sm font-medium text-neutral-700 mb-2">Niveau anpassen:</p>
-              <div class="flex gap-2">
+              <p class="text-sm font-medium text-neutral-700 mb-2">Note setzen (1 sehr gut bis 6 ungenügend):</p>
+              <div class="flex flex-wrap gap-2">
                 <button
-                  v-for="level in [0, 1, 2, 3]"
+                  v-for="level in GRADE_VALUES"
                   :key="level"
+                  :title="gradeTitle(level)"
                   @click.stop="updateLevel(competence, level)"
                   class="px-3 py-1 text-sm font-medium rounded-md transition-colors"
                   :class="competence.userLevel === level 
@@ -157,7 +148,7 @@ function getLevelHistoryText(item: any): string {
       </div>
 
       <div v-if="!competences || competences.length === 0" class="p-4 text-center text-sm text-neutral-500">
-        Keine Kompetenzen gefunden.
+        Keine Fächer gefunden.
       </div>
     </DPageContent>
   </DPage>

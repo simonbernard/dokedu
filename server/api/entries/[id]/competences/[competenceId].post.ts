@@ -7,7 +7,7 @@ const routeParams = z.object({
 })
 
 const bodySchema = z.object({
-  level: z.coerce.number().min(0).max(3).default(1).optional()
+  level: z.coerce.number().int().min(1).max(6).default(4).optional()
 })
 
 export default defineEventHandler(async (event) => {
@@ -17,11 +17,11 @@ export default defineEventHandler(async (event) => {
   const { id, competenceId } = await getValidatedRouterParams(event, routeParams.parse)
 
   // check if there is a body
-  let level = 1
+  let level = 4
 
-  const { data, error } = await readValidatedBody(event, bodySchema.safeParse)
+  const { data } = await readValidatedBody(event, bodySchema.safeParse)
   if (data) {
-    level = data.level ?? 1
+    level = data.level ?? 4
   }
 
   // check if the competence is part of the organisation

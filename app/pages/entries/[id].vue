@@ -237,7 +237,7 @@ async function saveEntry() {
 
             <div class="mb-4 flex flex-wrap items-center gap-1">
               <DButton variant="secondary" :icon-left="PlusIcon" @click="toggleUserModal"> Schüler</DButton>
-              <DButton variant="secondary" :icon-left="PlusIcon" @click="toggleCompetenceModal"> Kompetenzen</DButton>
+              <DButton variant="secondary" :icon-left="PlusIcon" @click="toggleCompetenceModal"> Fächer</DButton>
               <DButton variant="secondary" :icon-left="PlusIcon" @click="toggleProjectModal"> Veranstaltungen</DButton>
               <DButton variant="secondary" :icon-left="PlusIcon" @click="toggleTagModal"> Tags</DButton>
               <DButton variant="secondary" :icon-left="FilePlusIcon" @click="toggleFileModal"> Dateien</DButton>
@@ -279,14 +279,14 @@ async function saveEntry() {
               @update-level="updateUserCompetenceLevel"
             />
 
-            <DModal titel="Kompetenzen" v-if="showCompetenceSearch" @close="showCompetenceSearch = false" @confirm="showCompetenceSearch = false">
+            <DModal titel="Fächer" v-if="showCompetenceSearch" @close="showCompetenceSearch = false" @confirm="showCompetenceSearch = false">
               <template v-if="entry && entry.entryUsers && entry?.entryUsers?.length > 0">
                 <DCompetenceSearch :selected="selectedCompetences" @toggle="toggleUserCompetence" />
               </template>
               <template v-else>
                 <div class="p-4">
                   <div class="mb-2 text-sm text-neutral-700">Bitte wähle zuerst Schüler aus...</div>
-                  <div class="text-xs text-neutral-500">Um eine Kompetenz hinzuzufügen, muss mindestens ein Schüler ausgewählt sein.</div>
+                  <div class="text-xs text-neutral-500">Um ein Fach zuzuordnen, muss mindestens ein Schüler ausgewählt sein.</div>
                 </div>
               </template>
             </DModal>
