@@ -188,7 +188,7 @@ async function downloadReport() {
 
               <div class="col-span-2 flex flex-col gap-2 rounded bg-blue-100 p-4">
                 <div class="text-sm text-blue-900">Dieser Schüler kann nicht hier bearbeitet werden. Bitte bearbeite ihn in den Admin-Einstellungen.</div>
-                <DButton variant="primary" :icon-left="PencilIcon" :to="`/settings/students/${id}`" class="w-fit">Bearbeiten</DButton>
+                <DButton variant="primary" :icon-left="PencilIcon" :to="`/settings/students/${report?.student.id}`" class="w-fit">Bearbeiten</DButton>
               </div>
             </div>
 

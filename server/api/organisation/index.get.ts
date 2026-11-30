@@ -8,6 +8,7 @@ export default defineEventHandler(async (event) => {
     .select({
       id: organisations.id,
       name: organisations.name,
+      subtitle: organisations.subtitle,
       logo: organisations.logoFileId
     })
     .from(organisations)

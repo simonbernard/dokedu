@@ -1,10 +1,16 @@
 <script setup lang="ts">
 import { onKeyDown } from "@vueuse/core"
 
+const { user: sessionUser } = useUserSession()
+if (sessionUser.value?.role !== "admin" && sessionUser.value?.role !== "owner") {
+  await navigateTo("/settings/users")
+}
+
 const firstName = ref("")
 const lastName = ref("")
 const email = ref("")
 const role = ref<any>(null)
+const errorMsg = ref("")
 
 const roleOptions = [
   { value: "admin", display: "Admin" },
@@ -17,6 +23,7 @@ onClickOutside(container, () => navigateTo("/settings/users"))
 onKeyDown("Escape", () => navigateTo("/settings/users"))
 
 async function onFormSubmit() {
+  errorMsg.value = ""
   try {
     await $fetch("/api/users", {
       method: "POST",
@@ -28,9 +35,9 @@ async function onFormSubmit() {
       }
     })
     navigateTo("/settings/users")
-  } catch (error) {
+  } catch (error: any) {
     console.error("Failed to create user:", error)
-    // Consider showing a toast notification here to inform the user
+    errorMsg.value = error?.statusCode === 403 ? "Nur Admins dürfen Benutzer anlegen." : "Benutzer konnte nicht erstellt werden."
   }
 }
 </script>
@@ -58,6 +65,7 @@ async function onFormSubmit() {
       <div class="mb-4">
         <p class="text-xs text-neutral-500">Der Benutzer erhält eine E-Mail mit einem Link, über den er sein Passwort festlegen kann.</p>
       </div>
+      <div v-if="errorMsg" class="mb-4 rounded-md bg-red-100 px-3 py-2 text-sm text-red-800">{{ errorMsg }}</div>
       <div class="flex items-center justify-end gap-2">
         <d-button type="submit">Erstellen</d-button>
       </div>

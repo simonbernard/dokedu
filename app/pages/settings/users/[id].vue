@@ -23,19 +23,16 @@ onKeyDown("Escape", () => navigateTo("/settings/users"))
 
 async function onFormSubmit() {
   try {
-    await $fetch("/api/users", {
-      method: "POST",
+    await $fetch(`/api/users/${route.params.id}`, {
+      method: "PUT",
       body: {
         firstName: firstName.value,
-        lastName: lastName.value,
-        email: email.value,
-        role: role.value
+        lastName: lastName.value
       }
     })
     navigateTo("/settings/users")
   } catch (error) {
-    console.error("Failed to create user:", error)
-    // Consider showing a toast notification here to inform the user
+    console.error("Failed to update user:", error)
   }
 }
 

@@ -10,11 +10,12 @@ const { data: organisation, refresh } = await useFetch("/api/organisation")
 // Track the original name to detect changes
 const originalName = ref(organisation.value?.name || "")
 const organisationName = ref(organisation.value?.name || "")
+const originalSubtitle = ref(organisation.value?.subtitle || "")
+const organisationSubtitle = ref(organisation.value?.subtitle || "")
 const isSaving = ref(false)
 
-// Computed property to check if there are unsaved changes
 const hasChanges = computed(() => {
-  return organisationName.value !== originalName.value
+  return organisationName.value !== originalName.value || organisationSubtitle.value !== originalSubtitle.value
 })
 
 // Save function to update the organisation name
@@ -25,12 +26,13 @@ async function saveOrganisation() {
     await $fetch("/api/organisation", {
       method: "PATCH",
       body: {
-        name: organisationName.value
+        name: organisationName.value,
+        subtitle: organisationSubtitle.value
       }
     })
 
-    // Update the original name to the new saved value
     originalName.value = organisationName.value
+    originalSubtitle.value = organisationSubtitle.value
 
     // Show success message (you can add a toast/notification here if you have one)
     await refresh()
@@ -38,6 +40,7 @@ async function saveOrganisation() {
     console.error("Failed to save organisation:", error)
     // Reset to original name on error
     organisationName.value = originalName.value
+    organisationSubtitle.value = originalSubtitle.value
   } finally {
     isSaving.value = false
   }
@@ -45,21 +48,27 @@ async function saveOrganisation() {
 
 // Update local state when organisation data changes
 watch(
-  () => organisation.value?.name,
-  (newName) => {
-    if (newName) {
-      organisationName.value = newName
-      originalName.value = newName
-    }
+  () => organisation.value,
+  (org) => {
+    if (!org) return
+    organisationName.value = org.name || ""
+    originalName.value = org.name || ""
+    organisationSubtitle.value = org.subtitle || ""
+    originalSubtitle.value = org.subtitle || ""
   }
 )
 
-const { files, open, reset, onCancel, onChange } = useFileDialog({
-  accept: "image/*", // Set to accept only image files
-  directory: false // Select directories instead of files if set true
+const isUploading = ref(false)
+const uploadError = ref("")
+const logoBroken = ref(false)
+
+const { open, reset, onChange } = useFileDialog({
+  accept: "image/png,image/jpeg,image/webp,image/gif",
+  directory: false
 })
 
 async function uploadLogo() {
+  uploadError.value = ""
   open()
 }
 
@@ -67,17 +76,26 @@ onChange(async (files) => {
   if (!files || files.length !== 1) return
 
   const file = files[0]
-
   const formData = new FormData()
-  formData.append("file", file as Blob)
+  formData.append("file", file)
 
-  const { data } = await useFetch("/api/organisation/logo", {
-    method: "POST",
-    body: formData
-  })
-
-  reset()
-  await refresh()
+  isUploading.value = true
+  uploadError.value = ""
+  try {
+    await $fetch("/api/organisation/logo", {
+      method: "POST",
+      body: formData
+    })
+    logoBroken.value = false
+    await refresh()
+  } catch (error: any) {
+    console.error("Failed to upload logo:", error)
+    uploadError.value =
+      error?.statusCode === 403 ? "Nur Admins dürfen das Logo ändern." : error?.data?.message || "Logo konnte nicht hochgeladen werden."
+  } finally {
+    reset()
+    isUploading.value = false
+  }
 })
 </script>
 
@@ -93,16 +111,31 @@ onChange(async (files) => {
           <DLabel>Name</DLabel>
           <DInput v-model="organisationName" />
         </div>
+        <div class="flex flex-col gap-2">
+          <DLabel>Untertitel (Bericht-Deckblatt)</DLabel>
+          <DInput v-model="organisationSubtitle" placeholder="z. B. Ersatzschule in freier Trägerschaft" />
+        </div>
         <div class="flex gap-2">
           <DButton :icon-left="SaveIcon" :disabled="!hasChanges || isSaving" @click="saveOrganisation">
             {{ isSaving ? "Speichern..." : "Speichern" }}
           </DButton>
         </div>
-        <div>
-          <img v-if="organisation.logo" class="size-36 bg-black object-cover" :src="`/api/organisation/logo`" alt="Logo" />
+        <div v-if="organisation.logo && !logoBroken">
+          <img
+            class="size-36 rounded-md border border-neutral-200 bg-white object-contain"
+            :src="`/api/organisation/logo?v=${organisation.logo}`"
+            alt="Logo"
+            @error="logoBroken = true"
+          />
         </div>
+        <p v-else-if="organisation.logo && logoBroken" class="text-sm text-red-700">
+          Logo ist hinterlegt, konnte aber nicht geladen werden. Bitte erneut hochladen.
+        </p>
+        <p v-if="uploadError" class="text-sm text-red-700">{{ uploadError }}</p>
         <div>
-          <DButton :icon-left="UploadIcon" @click="uploadLogo">Logo hochladen</DButton>
+          <DButton :icon-left="UploadIcon" :disabled="isUploading" @click="uploadLogo">
+            {{ isUploading ? "Wird hochgeladen..." : organisation.logo ? "Logo ersetzen" : "Logo hochladen" }}
+          </DButton>
         </div>
       </div>
     </DPageContent>

@@ -3,7 +3,8 @@ import { z } from "zod"
 import { eq } from "drizzle-orm"
 
 const updateOrganisationSchema = z.object({
-  name: z.string().min(1).max(255).optional()
+  name: z.string().min(1).max(255).optional(),
+  subtitle: z.string().max(255).nullable().optional()
 })
 
 export default defineEventHandler(async (event) => {
@@ -20,13 +21,15 @@ export default defineEventHandler(async (event) => {
   const [result] = await useDrizzle()
     .update(organisations)
     .set({
-      name: body.name,
+      ...(body.name !== undefined ? { name: body.name } : {}),
+      ...(body.subtitle !== undefined ? { subtitle: body.subtitle } : {}),
       updatedAt: new Date()
     })
     .where(eq(organisations.id, secure.organisationId))
     .returning({
       id: organisations.id,
       name: organisations.name,
+      subtitle: organisations.subtitle,
       logo: organisations.logoFileId
     })
 

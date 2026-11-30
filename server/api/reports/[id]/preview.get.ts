@@ -218,13 +218,12 @@ export default defineEventHandler(async (event) => {
   // Fetch organization logo from storage if it exists
   let processedLogo: Buffer | undefined
   if (school?.logoFileId) {
-    const logoBuffer = await useStorage("files").getItemRaw(school.logoFileId)
+    const logoBuffer = toBuffer(await useStorage("files").getItemRaw(school.logoFileId))
     if (logoBuffer) {
-      // Process the image with sharp to make it square and convert to PNG
       processedLogo = await sharp(logoBuffer)
         .resize(512, 512, {
-          fit: "cover",
-          position: "center"
+          fit: "contain",
+          background: { r: 255, g: 255, b: 255, alpha: 0 }
         })
         .png()
         .toBuffer()
@@ -248,7 +247,8 @@ export default defineEventHandler(async (event) => {
     student_class: report?.student.studentGrade,
     description: (report?.content as any)?.introduction ?? "N/A",
     school_name: school?.name ?? "N/A",
-    has_logo: !!school?.logoFileId,
+    school_subtitle: school?.subtitle ?? "",
+    has_logo: !!processedLogo,
     show_cover_page: reportContentTyped2?.showCoverPage ?? true,
     competences: competencesData
   }
@@ -312,18 +312,17 @@ margin: (
   #v(10%)
 
 
-  // #if data.has_logo {
-  //   align(center, image("logo.png", width: 25%))
-  // } else {
-    #align(center, rect(width: 40%, height: 25%, fill: white))
-  // }
+  #if data.has_logo {
+    align(center, image("logo.png", width: 25%))
+  }
 
-  // #show par: set block(above: 1em, below: 1em)
   #v(1em)
 
   #align(center, text(size: 16pt, weight: "medium", data.school_name))
 
-  #align(center, text(size: 12pt, weight: "regular", "Ersatzschule in freier Trägerschaft"))
+  #if data.school_subtitle != "" [
+    #align(center, text(size: 12pt, weight: "regular", data.school_subtitle))
+  ]
 
   #show heading: set block(above: 1.3em, below: 0.9em)
 

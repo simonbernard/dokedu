@@ -1,14 +1,14 @@
 <script setup lang="ts">
 const search = ref("")
 
+const { user } = useUserSession()
+const canEditCatalog = computed(() => user.value?.role === "admin" || user.value?.role === "owner")
+
 const { data: competences } = await useFetch("/api/competences", {
   params: {
     search: search
   }
 })
-
-// Filter modal
-const showFilterModal = ref(false)
 </script>
 
 <template>
@@ -33,7 +33,14 @@ const showFilterModal = ref(false)
     </div>
 
     <DPageContent>
-      
+      <div
+        v-if="!search && (!competences || competences.length === 0)"
+        class="flex flex-col items-start gap-3 rounded-md border border-neutral-200 bg-neutral-50 p-4 text-sm text-neutral-600"
+      >
+        <p>Der Kompetenzkatalog ist leer. Kompetenzen werden nicht automatisch angelegt — Admins pflegen sie unter Einstellungen.</p>
+        <DButton v-if="canEditCatalog" to="/settings/competences">Katalog bearbeiten</DButton>
+      </div>
+
       <RouterLink
         :to="`/competences/${competence.id}`"
         v-for="competence in competences"

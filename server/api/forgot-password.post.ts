@@ -56,21 +56,21 @@ export async function forgotPasswordProcess(email: string) {
 
   if (!user.email) return {}
 
-  // Process the user's password reset request
   const config = useRuntimeConfig()
-
-  const postmark = usePostmark({ serverToken: config.postmarkServerToken })
+  const mail = useMail()
 
   const passwordResetToken = nanoid(64)
-  const resetLink = `https://app.dokedu.org/reset-password?token=${passwordResetToken}`
+  const appUrl = String(config.appUrl || "").replace(/\/+$/, "")
+  if (!appUrl) {
+    throw createError({ statusCode: 500, message: "NUXT_APP_URL is not configured." })
+  }
+  const resetLink = `${appUrl}/reset-password?token=${passwordResetToken}`
   const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24)
 
-  // Set the reset password token and expiration date
   await useDrizzle().update(users).set({ resetPasswordToken: passwordResetToken, resetPasswordExpiresAt: expiresAt }).where(eq(users.id, user.id))
 
   try {
-    const emailResult = await postmark.sendEmail({
-      from: "Dokedu Support <support@dokedu.org>",
+    const emailResult = await mail.sendEmail({
       to: user.email,
       subject: "Passwort zurücksetzen",
       htmlBody:

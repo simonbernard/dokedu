@@ -3,12 +3,11 @@ import { z } from "zod"
 import { eq, and } from "drizzle-orm"
 
 const userUpdateSchema = z.object({
-  firstName: z.string().min(1, "First name must be at least 1 character long"),
-  lastName: z.string().min(1, "Last name must be at least 1 character long"),
+  firstName: z.string().min(1).optional(),
+  lastName: z.string().min(1).optional(),
   studentBirthday: z.coerce.date().nullable().optional(),
   studentGrade: z.coerce.number().min(1).max(13).nullable().optional(),
   studentBirthplace: z.string().nullable().optional()
-  // updatedAt: z.coerce.date()
 })
 
 const paramsSchema = z.object({
@@ -16,43 +15,49 @@ const paramsSchema = z.object({
 })
 
 export default defineEventHandler(async (event) => {
-  const { secure } = await requireUserSession(event)
+  const { user: sessionUser, secure } = await requireUserSession(event)
   if (!secure) throw createError({ statusCode: 401, message: "Unauthorized" })
 
   const { id } = await getValidatedRouterParams(event, paramsSchema.parse)
   const body = await readValidatedBody(event, userUpdateSchema.parse)
 
-  try {
-    const result = await useDrizzle()
-      .update(users)
-      .set({
-        firstName: body.firstName,
-        lastName: body.lastName,
-        studentBirthday: body.studentBirthday,
-        studentGrade: body.studentGrade ? `${body.studentGrade}` : null,
-        studentBirthplace: body.studentBirthplace,
-        updatedAt: new Date()
-      })
-      .where(and(eq(users.id, id), eq(users.organisationId, secure.organisationId)))
-      .returning({
-        id: users.id,
-        firstName: users.firstName,
-        lastName: users.lastName,
-        studentBirthday: users.studentBirthday,
-        studentGrade: users.studentGrade,
-        studentBirthplace: users.studentBirthplace
-      })
+  const [existing] = await useDrizzle()
+    .select({
+      id: users.id,
+      role: users.role
+    })
+    .from(users)
+    .where(and(eq(users.id, id), eq(users.organisationId, secure.organisationId)))
+    .limit(1)
 
-    if (result.length === 0) {
-      throw createError({
-        statusCode: 404,
-        message: "User not found or not allowed"
-      })
-    }
-
-    return result[0] // Return the updated user
-  } catch (error) {
-    console.error(error)
-    throw createError({ statusCode: 400, message: "Invalid request" })
+  if (!existing) {
+    throw createError({ statusCode: 404, message: "User not found or not allowed" })
   }
+
+  if (existing.role !== "student") {
+    requireAdmin(sessionUser)
+  }
+
+  const [result] = await useDrizzle()
+    .update(users)
+    .set({
+      updatedAt: new Date(),
+      ...(body.firstName !== undefined ? { firstName: body.firstName } : {}),
+      ...(body.lastName !== undefined ? { lastName: body.lastName } : {}),
+      ...(existing.role === "student" && body.studentBirthday !== undefined ? { studentBirthday: body.studentBirthday } : {}),
+      ...(existing.role === "student" && body.studentGrade !== undefined ? { studentGrade: body.studentGrade ? `${body.studentGrade}` : null } : {}),
+      ...(existing.role === "student" && body.studentBirthplace !== undefined ? { studentBirthplace: body.studentBirthplace } : {})
+    })
+    .where(and(eq(users.id, id), eq(users.organisationId, secure.organisationId)))
+    .returning({
+      id: users.id,
+      firstName: users.firstName,
+      lastName: users.lastName,
+      role: users.role,
+      studentBirthday: users.studentBirthday,
+      studentGrade: users.studentGrade,
+      studentBirthplace: users.studentBirthplace
+    })
+
+  return result
 })

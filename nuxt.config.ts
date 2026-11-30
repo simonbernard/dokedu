@@ -23,7 +23,15 @@ export default defineNuxtConfig({
     s3Bucket: "",
     s3Region: "",
 
-    postmarkServerToken: ""
+    postmarkServerToken: "",
+
+    appUrl: "",
+    smtpHost: "",
+    smtpPort: "587",
+    smtpSecure: "false",
+    smtpUser: "",
+    smtpPassword: "",
+    smtpFrom: ""
   },
 
   nitro: {

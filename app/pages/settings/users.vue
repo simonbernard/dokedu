@@ -40,6 +40,9 @@ async function deleteUser(id: string) {
   }
 }
 
+const { user: sessionUser } = useUserSession()
+const canManageUsers = computed(() => sessionUser.value?.role === "admin" || sessionUser.value?.role === "owner")
+
 const roles = [
   { value: "owner", label: "Besitzer" },
   { value: "admin", label: "Admin" },
@@ -56,7 +59,7 @@ const roles = [
       <DInputSearch v-model="search" />
 
       <template #right>
-        <DButton :icon-left="PlusIcon" to="/settings/users/new">Benutzer erstellen</DButton>
+        <DButton v-if="canManageUsers" :icon-left="PlusIcon" to="/settings/users/new">Benutzer erstellen</DButton>
       </template>
     </DHeader>
 

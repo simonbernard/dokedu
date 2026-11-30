@@ -25,6 +25,7 @@ const organisationId = {
 export const organisations = pgTable("organisations", {
   id: text().primaryKey().$defaultFn(nanoid),
   name: text().notNull(),
+  subtitle: text(),
   logoFileId: text(),
   stripeSubscriptionId: text(),
   stripeCustomerId: text().unique(),

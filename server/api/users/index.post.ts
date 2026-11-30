@@ -17,13 +17,14 @@ const userSchema = z.object({
 })
 
 export default defineEventHandler(async (event) => {
-  const { secure } = await requireUserSession(event)
+  const { user: sessionUser, secure } = await requireUserSession(event)
   if (!secure) throw createError({ statusCode: 401, message: "Unauthorized" })
 
   try {
     const user = await readValidatedBody(event, userSchema.parse)
 
     if (user.role === "admin" || user.role === "teacher") {
+      requireAdmin(sessionUser)
       if (!user.email) throw createError({ statusCode: 400, message: "Invalid request body" })
 
       await useDrizzle().insert(users).values({
