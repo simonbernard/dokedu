@@ -37,7 +37,12 @@ async function onFormSubmit() {
     navigateTo("/settings/users")
   } catch (error: any) {
     console.error("Failed to create user:", error)
-    errorMsg.value = error?.statusCode === 403 ? "Nur Admins dürfen Benutzer anlegen." : "Benutzer konnte nicht erstellt werden."
+    errorMsg.value =
+      error?.statusCode === 403
+        ? "Nur Admins dürfen Benutzer anlegen."
+        : error?.statusCode === 409
+          ? "Diese E-Mail-Adresse ist bereits vergeben."
+          : "Benutzer konnte nicht erstellt werden."
   }
 }
 </script>

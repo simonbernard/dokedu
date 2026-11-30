@@ -16,6 +16,20 @@ const userSchema = z.object({
   deletedAt: z.coerce.date().nullable().optional()
 })
 
+function isUniqueEmailError(error: unknown) {
+  const chain: unknown[] = []
+  let current: unknown = error
+  for (let i = 0; i < 4 && current; i++) {
+    chain.push(current)
+    current = typeof current === "object" && current && "cause" in current ? (current as { cause?: unknown }).cause : undefined
+  }
+  return chain.some((item) => {
+    if (!item || typeof item !== "object") return false
+    const e = item as { code?: string; constraint?: string; message?: string }
+    return e.code === "23505" || e.constraint === "users_email_unique" || String(e.message || "").includes("users_email_unique")
+  })
+}
+
 export default defineEventHandler(async (event) => {
   const { user: sessionUser, secure } = await requireUserSession(event)
   if (!secure) throw createError({ statusCode: 401, message: "Unauthorized" })
@@ -27,16 +41,17 @@ export default defineEventHandler(async (event) => {
       requireAdmin(sessionUser)
       if (!user.email) throw createError({ statusCode: 400, message: "Invalid request body" })
 
+      const email = user.email.toLowerCase()
+
       await useDrizzle().insert(users).values({
         firstName: user.firstName,
         lastName: user.lastName,
-        email: user.email,
+        email,
         role: user.role,
         organisationId: secure.organisationId
       })
 
-      // TODO: Send password reset email to user
-      event.waitUntil(forgotPasswordProcess(user.email))
+      event.waitUntil(forgotPasswordProcess(email))
 
       return {}
     }
@@ -59,7 +74,11 @@ export default defineEventHandler(async (event) => {
       })
 
     return result
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.statusCode) throw error
+    if (isUniqueEmailError(error)) {
+      throw createError({ statusCode: 409, message: "Diese E-Mail-Adresse ist bereits vergeben." })
+    }
     console.error(error)
     throw createError({ statusCode: 400, message: "Invalid request body" })
   }
