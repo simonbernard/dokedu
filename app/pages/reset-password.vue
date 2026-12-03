@@ -5,13 +5,36 @@ definePageMeta({
 
 const route = useRoute()
 
-const token = computed(() => route.query.token)
+const token = computed(() => {
+  const value = route.query.token
+  if (Array.isArray(value)) return String(value[0] || "").trim()
+  return typeof value === "string" ? value.trim() : ""
+})
 
 const password = ref("")
 const loading = ref(false)
 const success = ref(false)
+const errorMsg = ref("")
+
+function errorFromFetch(error: unknown) {
+  const e = error as { statusCode?: number; status?: number; data?: { message?: string } }
+  const code = e.statusCode ?? e.status
+  if (code === 429) return "Es wurden zu viele Anfragen gestellt. Bitte versuche es später noch einmal."
+  if (typeof e.data?.message === "string" && e.data.message) return e.data.message
+  return "Ein unbekannter Fehler ist aufgetreten. Bitte versuche es später noch einmal."
+}
 
 async function requestPasswordReset() {
+  errorMsg.value = ""
+  if (!token.value) {
+    errorMsg.value = "Der Link zum Zurücksetzen ist ungültig. Fordere bitte einen neuen an."
+    return
+  }
+  if (password.value.length < 8) {
+    errorMsg.value = "Das Passwort muss mindestens 8 Zeichen haben."
+    return
+  }
+
   loading.value = true
   try {
     await $fetch("/api/reset-password", {
@@ -23,14 +46,8 @@ async function requestPasswordReset() {
     })
     success.value = true
     await navigateTo("/login")
-  } catch (e: any) {
-    // const statusCode = e.statusCode
-    if (e.statusCode === 429) {
-      // handle rate limit error
-      alert("Es wurden zu viele Anfragen gestellt. Bitte versuche es später noch einmal.")
-    } else {
-      alert("Ein unbekannter Fehler ist aufgetreten. Bitte versuche es später noch einmal.")
-    }
+  } catch (e: unknown) {
+    errorMsg.value = errorFromFetch(e)
   } finally {
     loading.value = false
   }
@@ -46,11 +63,23 @@ async function requestPasswordReset() {
         <p class="mb-2 text-sm text-neutral-700">Es muss mindestens 8 Zeichen lang sein.</p>
 
         <div class="flex flex-col gap-1">
-          <DLabel for="email">Passwort</DLabel>
-          <DInput v-model="password" type="password" autocomplete="off" id="password" name="password" required placeholder="Dein neues Passwort" />
+          <DLabel for="password">Passwort</DLabel>
+          <DInput
+            v-model="password"
+            type="password"
+            autocomplete="new-password"
+            id="password"
+            name="password"
+            required
+            minlength="8"
+            placeholder="Dein neues Passwort"
+          />
+        </div>
+        <div v-if="errorMsg" class="rounded-md bg-red-100 px-4 py-2 text-center text-sm text-red-600">
+          {{ errorMsg }}
         </div>
         <div class="flex flex-col gap-2">
-          <DButton type="submit" text-center>Passwort zurücksetzen</DButton>
+          <DButton type="submit" :loading text-center>Passwort zurücksetzen</DButton>
           <DButton to="/login" variant="secondary" text-center>Zurück zur Anmeldung</DButton>
         </div>
       </form>

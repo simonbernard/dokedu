@@ -6,8 +6,18 @@ definePageMeta({
 const email = ref("")
 const loading = ref(false)
 const success = ref(false)
+const errorMsg = ref("")
+
+function errorFromFetch(error: unknown) {
+  const e = error as { statusCode?: number; status?: number; data?: { message?: string } }
+  const code = e.statusCode ?? e.status
+  if (code === 429) return "Es wurden zu viele Anfragen gestellt. Bitte versuche es später noch einmal."
+  if (typeof e.data?.message === "string" && e.data.message) return e.data.message
+  return "Ein unbekannter Fehler ist aufgetreten. Bitte versuche es später noch einmal."
+}
 
 async function requestPasswordReset() {
+  errorMsg.value = ""
   loading.value = true
   try {
     await $fetch("/api/forgot-password", {
@@ -17,14 +27,8 @@ async function requestPasswordReset() {
       }
     })
     success.value = true
-  } catch (e: any) {
-    // const statusCode = e.statusCode
-    if (e.statusCode === 429) {
-      // handle rate limit error
-      alert("Es wurden zu viele Anfragen gestellt. Bitte versuche es später noch einmal.")
-    } else {
-      alert("Ein unbekannter Fehler ist aufgetreten. Bitte versuche es später noch einmal.")
-    }
+  } catch (e: unknown) {
+    errorMsg.value = errorFromFetch(e)
   } finally {
     loading.value = false
   }
@@ -42,8 +46,11 @@ async function requestPasswordReset() {
           <DLabel for="email">E-Mail</DLabel>
           <DInput v-model="email" type="email" autocomplete="off" id="email" name="email" required placeholder="Deine E-Mail-Adresse" />
         </div>
+        <div v-if="errorMsg" class="rounded-md bg-red-100 px-4 py-2 text-center text-sm text-red-600">
+          {{ errorMsg }}
+        </div>
         <div class="flex flex-col gap-2">
-          <DButton type="submit" text-center>Link anfordern</DButton>
+          <DButton type="submit" :loading text-center>Link anfordern</DButton>
           <DButton to="/login" variant="secondary" text-center>Zurück zur Anmeldung</DButton>
         </div>
       </form>
